@@ -255,6 +255,7 @@
         "type": {
           "enum": [
             "table",
+            "collection",
             "file",
             "document",
             "page"

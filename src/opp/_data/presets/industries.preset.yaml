@@ -20,6 +20,9 @@ presets:
   - confidential.people
   - confidential.customers
   - confidential.product
+  - credential.password
+  - confidential.strategy
+  - confidential.contracts
   typical_identifiers:
   - customer number
   - order number
@@ -47,6 +50,12 @@ presets:
   - special.genetic
   - personal.record_identifier
   - personal.date_of_birth
+  - personal.medical_record_number
+  - personal.health_plan_id
+  - special.mental_health
+  - special.reproductive_health
+  - special.disability
+  - financial.insurance
   typical_identifiers:
   - medical record number (MRN)
   - health insurance member ID
@@ -84,6 +93,13 @@ presets:
   - personal.account_number
   - personal.payment_card
   - personal.government_id
+  - financial.income
+  - financial.credit
+  - financial.transactions
+  - financial.holdings
+  - personal.tax_id
+  - confidential.insider
+  - confidential.deals
   typical_identifiers:
   - IBAN
   - account number
@@ -116,6 +132,9 @@ presets:
   - confidential.people
   - special.criminal
   - personal.record_identifier
+  - confidential.contracts
+  - confidential.deals
+  - personal.communications
   typical_identifiers:
   - matter number
   - court case number
@@ -149,6 +168,12 @@ presets:
   - special.trade_union
   - special.criminal
   - personal.government_id
+  - personal.employment
+  - personal.family
+  - financial.income
+  - special.disability
+  - personal.immigration_status
+  - personal.social_security
   typical_identifiers:
   - employee ID
   - payroll number
@@ -177,6 +202,12 @@ presets:
   - confidential.customers
   - credential.secret
   - personal.online_identifier
+  - confidential.source_code
+  - credential.api_key
+  - credential.access_token
+  - credential.private_key
+  - credential.connection_string
+  - confidential.incident
   typical_identifiers:
   - internal hostname
   - API key
@@ -208,6 +239,10 @@ presets:
   - confidential.financial
   - confidential.customers
   - confidential.security
+  - confidential.intellectual_property
+  - confidential.suppliers
+  - confidential.research
+  - confidential.export_controlled
   typical_identifiers:
   - part number
   - lot/batch number
@@ -239,6 +274,8 @@ presets:
   - confidential.legal
   - personal.address
   - personal.record_identifier
+  - confidential.incident
+  - confidential.regulatory
   typical_identifiers:
   - meter number / MPAN / MPRN
   - customer account number
@@ -269,6 +306,10 @@ presets:
   - personal.government_id
   - special.criminal
   - special.political_opinion
+  - personal.social_security
+  - personal.passport
+  - personal.immigration_status
+  - confidential.regulatory
   typical_identifiers:
   - national ID / social security number
   - case number
@@ -307,6 +348,9 @@ presets:
   - personal.payment_card
   - personal.address
   - personal.record_identifier
+  - personal.online_activity
+  - personal.inference
+  - financial.transactions
   typical_identifiers:
   - order number
   - loyalty member number
@@ -341,6 +385,9 @@ presets:
   - personal.online_identifier
   - personal.location
   - personal.phone
+  - personal.device_identifier
+  - personal.communications
+  - personal.online_activity
   typical_identifiers:
   - phone number (MSISDN)
   - IMSI
@@ -372,6 +419,9 @@ presets:
   - personal.record_identifier
   - personal.date_of_birth
   - special.health
+  - personal.education
+  - personal.child
+  - special.disability
   typical_identifiers:
   - student ID
   - applicant number
@@ -403,6 +453,9 @@ presets:
   - personal.location
   - personal.vehicle_identifier
   - personal.address
+  - personal.travel
+  - personal.passport
+  - personal.driving_licence
   typical_identifiers:
   - tracking number
   - bill of lading number
@@ -437,6 +490,9 @@ presets:
   - confidential.legal
   - personal.address
   - personal.account_number
+  - financial.income
+  - financial.credit
+  - confidential.contracts
   typical_identifiers:
   - parcel / cadastral number
   - permit number
@@ -466,6 +522,8 @@ presets:
   - confidential.legal
   - confidential.people
   - personal.location
+  - confidential.research
+  - confidential.export_controlled
   typical_identifiers:
   - well ID / API number
   - mineral lease number

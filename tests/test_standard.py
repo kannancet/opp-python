@@ -16,9 +16,9 @@ def ex():
 
 def test_baseline_catalog_conforms():
     c = opp.baseline()
-    assert len(c.classes) >= 30
+    assert len(c.classes) >= 80
     groups = {cl["group"] for cl in c.classes.values()}
-    assert groups == {"personal", "special", "credential", "confidential"}
+    assert groups == {"personal", "financial", "special", "credential", "confidential"}
     # every GDPR Art. 9 class is restricted and blocked by default
     for cid, cl in c.classes.items():
         if cid.startswith("special."):

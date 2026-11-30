@@ -73,7 +73,7 @@ Run the engine next to your agent with `opp-engine serve acme.opp.yaml --http 12
 | `opp.Model`, `opp.Catalog` | Load a privacy model or catalog, validate it, resolve every class and concept |
 | `Model.action(class, destination)` | The action for content of a class going to `internal`, `partner`, `external_ai` or `public` |
 | `opp.validate`, `opp.schema_errors` | Conformance checks, with every problem listed |
-| `opp.baseline()`, `opp.presets()`, `opp.preset_for_naics()` | The baseline catalog (33 classes) and 15 industry presets, bundled |
+| `opp.baseline()`, `opp.presets()`, `opp.preset_for_naics()` | The baseline catalog (87 classes) and 15 industry presets, bundled |
 | `opp.client.EngineClient` | `check`, `explain`, `classes`, `model`, `health` against OPP Engine, no extra dependencies |
 | `opp` CLI | `opp validate`, `opp classes` |
 
