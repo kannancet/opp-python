@@ -6,8 +6,10 @@ name: baseline
 version: "0.1.0"
 description: >-
   Classes of personal, financial, special-category, credential and business-confidential data, with
-  default sensitivity and handling, and where GDPR, HIPAA, PCI DSS, the CCPA, GLBA, COPPA, FERPA and
-  other laws name them.
+  default sensitivity and handling, and where data-protection and security laws and standards name
+  them: GDPR and UK GDPR, the CCPA and US state laws, HIPAA, GLBA, FCRA, COPPA, FERPA, BIPA, PCI DSS,
+  LGPD, PIPL, APPI, PIPEDA, DPDP, PDPA, POPIA, the Australian Privacy Act, the Swiss FADP, NIST SP 800-122,
+  SOC 2 and ISO/IEC 27001.
 
 references:
   - id: gdpr
@@ -46,6 +48,51 @@ references:
   - id: ear
     title: Export Administration Regulations, 15 CFR Parts 730-774
     url: https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C
+  - id: uk_gdpr
+    title: UK GDPR (retained Regulation (EU) 2016/679)
+    url: https://www.legislation.gov.uk/eur/2016/679/contents
+  - id: lgpd
+    title: Brazil, Lei Geral de Proteção de Dados (Law 13.709/2018)
+    url: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+  - id: pipl
+    title: China, Personal Information Protection Law (2021)
+  - id: appi
+    title: Japan, Act on the Protection of Personal Information
+  - id: popia
+    title: South Africa, Protection of Personal Information Act 4 of 2013
+  - id: au_privacy
+    title: Australia, Privacy Act 1988
+    url: https://www.legislation.gov.au/C2004A03712/latest/text
+  - id: fadp
+    title: Switzerland, Federal Act on Data Protection (2020)
+  - id: pipeda
+    title: Canada, Personal Information Protection and Electronic Documents Act
+    url: https://laws-lois.justice.gc.ca/eng/acts/P-8.6/
+  - id: dpdp
+    title: India, Digital Personal Data Protection Act 2023
+  - id: pdpa_sg
+    title: Singapore, Personal Data Protection Act 2012
+    url: https://sso.agc.gov.sg/Act/PDPA2012
+  - id: vcdpa
+    title: Virginia Consumer Data Protection Act, Va. Code 59.1-575 et seq.
+  - id: cpa_co
+    title: Colorado Privacy Act, C.R.S. 6-1-1301 et seq.
+  - id: fcra
+    title: Fair Credit Reporting Act, 15 U.S.C. 1681
+    url: https://www.law.cornell.edu/uscode/text/15/1681a
+  - id: nist_800_122
+    title: NIST SP 800-122, Guide to Protecting the Confidentiality of PII
+    url: https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-122.pdf
+  - id: soc2
+    title: AICPA Trust Services Criteria (SOC 2), Confidentiality
+  - id: iso_27001
+    title: ISO/IEC 27001:2022, Annex A
+  - id: cui
+    title: Controlled Unclassified Information, 32 CFR Part 2002
+    url: https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002
+  - id: itar
+    title: International Traffic in Arms Regulations, 22 CFR Parts 120-130
+    url: https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M
 
 groups:
   - id: personal
@@ -63,6 +110,9 @@ groups:
   - id: confidential
     label: Business-confidential information
     description: Information about the organization that it keeps secret; not necessarily personal.
+  - id: national_id
+    label: National identifiers
+    description: Country-specific identity, tax, social-security and residence numbers. Each is a value of personal.government_id or a related class, named the way that country names it.
 
 classes:
   # ---------------------------------------------------------------- personal: values
@@ -76,6 +126,17 @@ classes:
     refs:
       - {source: gdpr, item: "Art. 4(1)"}
       - {source: hipaa, item: "164.514(b)(2)(i)(A)"}
+      - {source: nist_800_122, item: "2.1"}
+      - {source: pipeda, item: "s. 2(1)"}
+      - {source: lgpd, item: "Art. 5(I)"}
+      - {source: pipl, item: "Art. 4"}
+      - {source: dpdp, item: "s. 2(t)"}
+      - {source: pdpa_sg, item: "s. 2(1)"}
+      - {source: appi, item: "Art. 2(1)"}
+      - {source: popia, item: "s. 1"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(a)"}
+      - {source: uk_gdpr, item: "Art. 4(1)"}
     hints:
       name_hints: [name, first_name, last_name, surname, given_name, family_name, full_name, firstname, lastname, contact_name, customer_name, patient_name, employee_name, cardholder, card_holder, holder_name, account_holder, recipient_name]
       value_types: [PERSON]
@@ -89,6 +150,7 @@ classes:
     handling: generalize
     refs:
       - {source: hipaa, item: "164.514(b)(2)(i)(C)", note: "all elements of dates except year"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [dob, birth_date, birthdate, date_of_birth, birthday, admission_date, discharge_date, date_of_death]
       value_types: [DOB]
@@ -102,6 +164,7 @@ classes:
     handling: generalize
     refs:
       - {source: hipaa, item: "164.514(b)(2)(i)(B)"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [address, street, address_line, addr, postcode, postal_code, zip, zip_code, house_number]
       value_types: [ADDRESS]
@@ -115,6 +178,8 @@ classes:
     handling: generalize
     refs:
       - {source: ccpa, item: "1798.140(ae)(1)(C)", note: "precise geolocation"}
+      - {source: pipl, item: "Art. 28"}
+      - {source: vcdpa, item: "59.1-575"}
     hints:
       name_hints: [latitude, longitude, lat, lng, lon, geo, gps, coordinates, geolocation]
       value_types: [LOCATION]
@@ -128,6 +193,7 @@ classes:
     handling: pseudonymize
     refs:
       - {source: hipaa, item: "164.514(b)(2)(i)(F)"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [email, e_mail, mail, email_address, emailaddress]
       value_types: [EMAIL]
@@ -142,6 +208,7 @@ classes:
     refs:
       - {source: hipaa, item: "164.514(b)(2)(i)(D)"}
       - {source: hipaa, item: "164.514(b)(2)(i)(E)"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [phone, telephone, mobile, cell, fax, phone_number, tel, msisdn]
       value_types: [PHONE]
@@ -168,8 +235,9 @@ classes:
       - {source: hipaa, item: "164.514(b)(2)(i)(G)"}
       - {source: hipaa, item: "164.514(b)(2)(i)(K)"}
       - {source: ccpa, item: "1798.140(ae)(1)(A)"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
-      name_hints: [national_id, nin, nric, aadhaar, bsn, personnummer]
+      name_hints: [national_id, nin]
       value_types: [ID_NUMBER]
 
   - id: personal.account_number
@@ -182,6 +250,8 @@ classes:
     refs:
       - {source: hipaa, item: "164.514(b)(2)(i)(J)"}
       - {source: ccpa, item: "1798.140(ae)(1)(B)"}
+      - {source: pipl, item: "Art. 28"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [iban, account_number, bank_account, acct, bic, routing_number, sort_code]
       value_types: [IBAN]
@@ -225,6 +295,7 @@ classes:
       - {source: gdpr, item: "Art. 4(1)", note: "online identifiers; see Recital 30"}
       - {source: hipaa, item: "164.514(b)(2)(i)(M)"}
       - {source: hipaa, item: "164.514(b)(2)(i)(O)"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [ip, ip_address, client_ip, remote_addr, mac, mac_address, cookie_id, last_login_ip, create_ip]
       value_types: [IP, MAC]
@@ -238,6 +309,7 @@ classes:
     handling: pseudonymize
     refs:
       - {source: hipaa, item: "164.514(b)(2)(i)(L)"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [vin, license_plate, licence_plate, plate_number, registration_number]
 
@@ -250,6 +322,7 @@ classes:
     handling: block
     refs:
       - {source: hipaa, item: "164.514(b)(2)(i)(Q)"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [photo, avatar, picture, selfie, portrait, profile_image]
 
@@ -276,9 +349,18 @@ classes:
       - {source: gdpr, item: "Art. 9(1)"}
       - {source: gdpr, item: "Art. 4(15)"}
       - {source: ccpa, item: "1798.140(ae)(2)(B)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: pipl, item: "Art. 28"}
+      - {source: popia, item: "s. 26"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
+      - {source: appi, item: "Art. 2(3)"}
+      - {source: vcdpa, item: "59.1-575"}
+      - {source: cpa_co, item: "6-1-1303(24)"}
     hints:
-      name_hints: [diagnosis, icd10, icd_code, condition, medication, prescription, treatment, allergy, sick_leave_reason, health_status]
-      cues: [diagnosed with, prescribed, chemotherapy, on sick leave for, mental health, therapy session, blood test]
+      name_hints: [diagnosis, icd10, icd_code, condition, treatment, allergy, sick_leave_reason, health_status]
+      cues: [diagnosed with, chemotherapy, on sick leave for, mental health, therapy session, blood test]
 
   - id: special.genetic
     label: Genetic data
@@ -290,6 +372,12 @@ classes:
     refs:
       - {source: gdpr, item: "Art. 9(1)"}
       - {source: gdpr, item: "Art. 4(13)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
+      - {source: vcdpa, item: "59.1-575"}
+      - {source: cpa_co, item: "6-1-1303(24)"}
     hints:
       name_hints: [genotype, dna, gene, snp, sequencing_result]
       cues: [genetic test, carrier of the, DNA sample, BRCA]
@@ -305,6 +393,15 @@ classes:
       - {source: gdpr, item: "Art. 9(1)"}
       - {source: gdpr, item: "Art. 4(14)"}
       - {source: hipaa, item: "164.514(b)(2)(i)(P)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: pipl, item: "Art. 28"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
+      - {source: vcdpa, item: "59.1-575"}
+      - {source: cpa_co, item: "6-1-1303(24)"}
+      - {source: bipa, item: "740 ILCS 14/10"}
+      - {source: nist_800_122, item: "2.1"}
     hints:
       name_hints: [fingerprint, face_template, faceprint, iris, voiceprint, biometric]
 
@@ -318,6 +415,14 @@ classes:
     refs:
       - {source: gdpr, item: "Art. 9(1)"}
       - {source: ccpa, item: "1798.140(ae)(1)(D)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: popia, item: "s. 26"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
+      - {source: appi, item: "Art. 2(3)"}
+      - {source: vcdpa, item: "59.1-575"}
+      - {source: cpa_co, item: "6-1-1303(24)"}
     hints:
       name_hints: [race, ethnicity, ethnic_origin, ethnic_group]
 
@@ -330,6 +435,11 @@ classes:
     handling: block
     refs:
       - {source: gdpr, item: "Art. 9(1)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: popia, item: "s. 26"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
     hints:
       name_hints: [political_party, party_membership, voting_intention]
       cues: [voted for, member of the party, political views]
@@ -344,6 +454,15 @@ classes:
     refs:
       - {source: gdpr, item: "Art. 9(1)"}
       - {source: ccpa, item: "1798.140(ae)(1)(D)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: pipl, item: "Art. 28"}
+      - {source: popia, item: "s. 26"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
+      - {source: appi, item: "Art. 2(3)"}
+      - {source: vcdpa, item: "59.1-575"}
+      - {source: cpa_co, item: "6-1-1303(24)"}
     hints:
       name_hints: [religion, faith, denomination, belief]
 
@@ -357,6 +476,11 @@ classes:
     refs:
       - {source: gdpr, item: "Art. 9(1)"}
       - {source: ccpa, item: "1798.140(ae)(1)(D)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: popia, item: "s. 26"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
     hints:
       name_hints: [union_member, union_membership, trade_union]
       cues: [union member, union representative, joined the union]
@@ -371,6 +495,12 @@ classes:
     refs:
       - {source: gdpr, item: "Art. 9(1)"}
       - {source: ccpa, item: "1798.140(ae)(2)(C)"}
+      - {source: uk_gdpr, item: "Art. 9(1)"}
+      - {source: lgpd, item: "Art. 5(II)"}
+      - {source: popia, item: "s. 26"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: vcdpa, item: "59.1-575"}
+      - {source: cpa_co, item: "6-1-1303(24)"}
     hints:
       name_hints: [sexual_orientation, orientation]
 
@@ -383,6 +513,11 @@ classes:
     handling: block
     refs:
       - {source: gdpr, item: "Art. 10"}
+      - {source: uk_gdpr, item: "Art. 10"}
+      - {source: popia, item: "s. 26"}
+      - {source: au_privacy, item: "s. 6(1)"}
+      - {source: fadp, item: "Art. 5(c)"}
+      - {source: appi, item: "Art. 2(3)"}
     hints:
       name_hints: [criminal_record, conviction, offence, offense, background_check_result]
       cues: [convicted of, criminal record, arrested for, pleaded guilty]
@@ -421,12 +556,15 @@ classes:
     kind: topic
     sensitivity: confidential
     handling: block
+    refs:
+      - {source: iso_27001, item: "A.5.12"}
+      - {source: soc2, item: "C1.1"}
     hints:
       cues: [confidential, internal only, do not share, do not forward, under nda, privileged and confidential, strictly confidential, not for distribution]
 
   - id: confidential.financial
     label: Internal financials
-    description: Non-public revenue, margins, forecasts, budgets, pricing, invoices, payroll totals or fundraising.
+    description: Non-public financial information that fits no more specific class, such as management accounts and internal financial statements.
     group: confidential
     kind: topic
     sensitivity: confidential
@@ -434,8 +572,8 @@ classes:
     refs:
       - {source: eu_trade_secrets, item: "Art. 2(1)"}
     hints:
-      name_hints: [revenue, margin, cost_price, buying_price, forecast, budget, salary_band, discount_rate]
-      cues: [arr, revenue, gross margin, forecast, burn rate, runway, budget, term sheet, valuation]
+      name_hints: [salary_band]
+      cues: [term sheet, financial statements, management accounts, profit and loss]
 
   - id: confidential.people
     label: HR matters
@@ -539,6 +677,7 @@ classes:
     handling: block
     refs:
       - {source: ccpa, item: "1798.140(ae)(1)(D)"}
+      - {source: vcdpa, item: "59.1-575"}
     hints:
       name_hints: [visa_status, immigration_status, residence_permit, work_permit]
 
@@ -576,6 +715,8 @@ classes:
     refs:
       - {source: coppa, item: "16 CFR 312.2"}
       - {source: gdpr, item: "Art. 8(1)"}
+      - {source: pipl, item: "Art. 28"}
+      - {source: vcdpa, item: "59.1-575"}
     hints:
       name_hints: [child_name, guardian_name, parental_consent, minor]
       cues: [parental consent, under the age of 13, under the age of 16, the minor's]
@@ -616,7 +757,7 @@ classes:
     refs:
       - {source: gdpr, item: "Art. 87"}
     hints:
-      name_hints: [tax_id, tin, tax_number, taxpayer_id, utr, steuer_id]
+      name_hints: [tax_id, tin, tax_number, taxpayer_id]
 
   - id: personal.social_security
     label: Social security or national insurance number
@@ -629,7 +770,7 @@ classes:
       - {source: hipaa, item: "164.514(b)(2)(i)(G)"}
       - {source: ccpa, item: "1798.140(ae)(1)(A)"}
     hints:
-      name_hints: [ssn, social_security, social_security_number, national_insurance, ni_number, sin_number]
+      name_hints: [social_security, social_security_number]
 
   - id: personal.professional_licence
     label: Professional licence or certificate number
@@ -813,6 +954,7 @@ classes:
     handling: redact
     refs:
       - {source: glba, item: "15 U.S.C. 6809(4)"}
+      - {source: fcra, item: "15 U.S.C. 1681a(d)"}
     hints:
       name_hints: [credit_score, credit_rating, fico, credit_limit, credit_history, loan_balance, arrears]
       cues: [credit score, credit report, in arrears, defaulted on]
@@ -1159,6 +1301,1097 @@ classes:
     handling: block
     refs:
       - {source: ear, item: "15 CFR 734.3"}
+      - {source: itar, item: "22 CFR 120"}
     hints:
       name_hints: [eccn, export_classification]
       cues: [export controlled, itar, ear99, eccn, dual-use]
+
+  # ---------------------------------------------------------------- national identifiers
+
+  - id: national_id.us_ssn
+    label: Social Security number (United States)
+    description: The Social Security number issued in United States.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(A)"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(G)"}
+    hints:
+      name_hints: [ssn, ssn_last4]
+
+  - id: national_id.us_itin
+    label: Individual Taxpayer Identification Number (United States)
+    description: The Individual Taxpayer Identification Number issued in United States.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [itin]
+
+  - id: national_id.uk_nino
+    label: National Insurance number (United Kingdom)
+    description: The National Insurance number issued in United Kingdom.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: uk_gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [ni_number, national_insurance, nino]
+
+  - id: national_id.uk_utr
+    label: Unique Taxpayer Reference (United Kingdom)
+    description: The Unique Taxpayer Reference issued in United Kingdom.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [utr]
+
+  - id: national_id.ie_ppsn
+    label: Personal Public Service Number (Ireland)
+    description: The Personal Public Service Number issued in Ireland.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [ppsn, pps_number]
+
+  - id: national_id.ca_sin
+    label: Social Insurance Number (Canada)
+    description: The Social Insurance Number issued in Canada.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: pipeda, item: "s. 2(1)"}
+    hints:
+      name_hints: [sin_number, social_insurance_number]
+
+  - id: national_id.mx_curp
+    label: CURP population registry code (Mexico)
+    description: The CURP population registry code issued in Mexico.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [curp]
+
+  - id: national_id.mx_rfc
+    label: RFC taxpayer registry code (Mexico)
+    description: The RFC taxpayer registry code issued in Mexico.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [rfc]
+
+  - id: national_id.br_cpf
+    label: CPF taxpayer number (Brazil)
+    description: The CPF taxpayer number issued in Brazil.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: lgpd, item: "Art. 5(I)"}
+    hints:
+      name_hints: [cpf]
+
+  - id: national_id.ar_cuil
+    label: CUIL or CUIT number (Argentina)
+    description: The CUIL or CUIT number issued in Argentina.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [cuil, cuit]
+
+  - id: national_id.cl_rut
+    label: RUT or RUN number (Chile)
+    description: The RUT or RUN number issued in Chile.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [rut, run_number]
+
+  - id: national_id.co_cedula
+    label: Cédula de ciudadanía (Colombia)
+    description: The Cédula de ciudadanía issued in Colombia.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [cedula]
+
+  - id: national_id.es_dni
+    label: DNI, NIE or NIF number (Spain)
+    description: The DNI, NIE or NIF number issued in Spain.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [dni, nie, nif]
+
+  - id: national_id.fr_nir
+    label: NIR social security number (France)
+    description: The NIR social security number issued in France.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [nir, insee_number, numero_securite_sociale]
+
+  - id: national_id.de_tax_id
+    label: Steuer-Identifikationsnummer (Germany)
+    description: The Steuer-Identifikationsnummer issued in Germany.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [steuer_id, steuerid, steuer_identifikationsnummer]
+
+  - id: national_id.de_id_card
+    label: Personalausweis number (Germany)
+    description: The Personalausweis number issued in Germany.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [personalausweis, ausweisnummer]
+
+  - id: national_id.it_codice_fiscale
+    label: Codice fiscale (Italy)
+    description: The Codice fiscale issued in Italy.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [codice_fiscale]
+
+  - id: national_id.nl_bsn
+    label: Burgerservicenummer (Netherlands)
+    description: The Burgerservicenummer issued in Netherlands.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [bsn, burgerservicenummer]
+
+  - id: national_id.be_national_number
+    label: National Register number (Belgium)
+    description: The National Register number issued in Belgium.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [rijksregisternummer, numero_national]
+
+  - id: national_id.pt_cc
+    label: Cartão de Cidadão number (Portugal)
+    description: The Cartão de Cidadão number issued in Portugal.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [cartao_cidadao, numero_cc]
+
+  - id: national_id.pl_pesel
+    label: PESEL number (Poland)
+    description: The PESEL number issued in Poland.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [pesel]
+
+  - id: national_id.se_personnummer
+    label: Personnummer (Sweden)
+    description: The Personnummer issued in Sweden.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [personnummer]
+
+  - id: national_id.no_fodselsnummer
+    label: Fødselsnummer (Norway)
+    description: The Fødselsnummer issued in Norway.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [fodselsnummer, fnr]
+
+  - id: national_id.dk_cpr
+    label: CPR number (Denmark)
+    description: The CPR number issued in Denmark.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [cpr, cpr_number]
+
+  - id: national_id.fi_hetu
+    label: Henkilötunnus (Finland)
+    description: The Henkilötunnus issued in Finland.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [hetu, henkilotunnus]
+
+  - id: national_id.at_svnr
+    label: Sozialversicherungsnummer (Austria)
+    description: The Sozialversicherungsnummer issued in Austria.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [svnr, sozialversicherungsnummer]
+
+  - id: national_id.ch_ahv
+    label: AHV/AVS number (Switzerland)
+    description: The AHV/AVS number issued in Switzerland.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: fadp, item: "Art. 5(a)"}
+    hints:
+      name_hints: [ahv_number, avs_number]
+
+  - id: national_id.cz_rodne_cislo
+    label: Rodné číslo (Czech Republic)
+    description: The Rodné číslo issued in Czech Republic.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [rodne_cislo]
+
+  - id: national_id.ro_cnp
+    label: Cod numeric personal (Romania)
+    description: The Cod numeric personal issued in Romania.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [cnp]
+
+  - id: national_id.gr_amka
+    label: AMKA social security number (Greece)
+    description: The AMKA social security number issued in Greece.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: gdpr, item: "Art. 87"}
+    hints:
+      name_hints: [amka]
+
+  - id: national_id.tr_tckn
+    label: T.C. Kimlik number (Türkiye)
+    description: The T.C. Kimlik number issued in Türkiye.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [tc_kimlik, tckn]
+
+  - id: national_id.il_teudat_zehut
+    label: Teudat Zehut number (Israel)
+    description: The Teudat Zehut number issued in Israel.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [teudat_zehut]
+
+  - id: national_id.in_aadhaar
+    label: Aadhaar number (India)
+    description: The Aadhaar number issued in India.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: dpdp, item: "s. 2(t)"}
+    hints:
+      name_hints: [aadhaar, aadhaar_number]
+
+  - id: national_id.in_pan
+    label: Permanent Account Number (India)
+    description: The Permanent Account Number issued in India.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: dpdp, item: "s. 2(t)"}
+    hints:
+      name_hints: [pan_number, pan_card]
+
+  - id: national_id.cn_resident_id
+    label: Resident Identity Card number (China)
+    description: The Resident Identity Card number issued in China.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: pipl, item: "Art. 28"}
+    hints:
+      name_hints: [resident_id, shenfenzheng, id_card_number]
+
+  - id: national_id.jp_my_number
+    label: My Number (individual number) (Japan)
+    description: The My Number (individual number) issued in Japan.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: appi, item: "Art. 2(1)"}
+    hints:
+      name_hints: [my_number, mynumber]
+
+  - id: national_id.kr_rrn
+    label: Resident Registration Number (South Korea)
+    description: The Resident Registration Number issued in South Korea.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [rrn, resident_registration_number]
+
+  - id: national_id.sg_nric
+    label: NRIC or FIN number (Singapore)
+    description: The NRIC or FIN number issued in Singapore.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: pdpa_sg, item: "s. 2(1)"}
+    hints:
+      name_hints: [nric, fin_number]
+
+  - id: national_id.my_mykad
+    label: MyKad number (Malaysia)
+    description: The MyKad number issued in Malaysia.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [mykad, ic_number]
+
+  - id: national_id.id_nik
+    label: NIK population number (Indonesia)
+    description: The NIK population number issued in Indonesia.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [nik]
+
+  - id: national_id.th_national_id
+    label: Thai national ID number (Thailand)
+    description: The Thai national ID number issued in Thailand.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [thai_id]
+
+  - id: national_id.hk_hkid
+    label: Hong Kong Identity Card number (Hong Kong)
+    description: The Hong Kong Identity Card number issued in Hong Kong.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [hkid]
+
+  - id: national_id.au_tfn
+    label: Tax File Number (Australia)
+    description: The Tax File Number issued in Australia.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: au_privacy, item: "s. 6(1)"}
+    hints:
+      name_hints: [tfn, tax_file_number]
+
+  - id: national_id.au_medicare
+    label: Medicare card number (Australia)
+    description: The Medicare card number issued in Australia.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: au_privacy, item: "s. 6(1)"}
+    hints:
+      name_hints: [medicare_card]
+
+  - id: national_id.nz_ird
+    label: IRD number (New Zealand)
+    description: The IRD number issued in New Zealand.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [ird_number]
+
+  - id: national_id.za_id
+    label: South African ID number (South Africa)
+    description: The South African ID number issued in South Africa.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: popia, item: "s. 1"}
+    hints:
+      name_hints: [sa_id_number, rsa_id]
+
+  - id: national_id.ae_emirates_id
+    label: Emirates ID number (United Arab Emirates)
+    description: The Emirates ID number issued in United Arab Emirates.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [emirates_id]
+
+  - id: national_id.sa_iqama
+    label: Iqama residence number (Saudi Arabia)
+    description: The Iqama residence number issued in Saudi Arabia.
+    group: national_id
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [iqama]
+
+  # ---------------------------------------------------------------- further classes
+
+  - id: personal.alias
+    label: Alias or former name
+    description: A nickname, maiden name, former name or alias of a person.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+    hints:
+      name_hints: [maiden_name, nickname, alias, former_name]
+
+  - id: personal.calendar
+    label: Calendar and appointments
+    description: Meetings, appointments and schedules that show where a person will be and with whom.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+    hints:
+      name_hints: [calendar_event, appointment_time, meeting_attendees]
+
+  - id: personal.property
+    label: Property and assets
+    description: Home ownership, property value, land titles or other assets of a person.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: nist_800_122, item: "2.1"}
+    hints:
+      name_hints: [property_value, home_ownership, land_title, title_deed]
+
+  - id: personal.video
+    label: Video recording
+    description: CCTV, body-camera or video-call recordings in which a person can be recognized.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+    hints:
+      name_hints: [video_recording, cctv_footage, bodycam]
+
+  - id: personal.military_status
+    label: Military or veteran status
+    description: A person's military service or veteran status.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+    hints:
+      name_hints: [veteran_status, military_service]
+
+  - id: personal.benefits
+    label: Social benefits
+    description: Welfare, unemployment, housing or other benefit claims of a person.
+    group: personal
+    kind: topic
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+    hints:
+      name_hints: [benefit_claim, welfare_status, social_benefit]
+      cues: [benefit claim, unemployment benefit, housing benefit]
+
+  - id: personal.legal_proceedings
+    label: Civil legal proceedings
+    description: Lawsuits, disputes, insolvency or court cases a person is part of, other than criminal ones.
+    group: personal
+    kind: topic
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+    hints:
+      name_hints: [court_case, lawsuit_party]
+      cues: [small claims, court hearing, filed a claim against]
+
+  - id: personal.contacts
+    label: Contact lists
+    description: A person's address book, contact list or social connections.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+    hints:
+      name_hints: [contact_list, address_book, connections]
+
+  - id: personal.account_activity
+    label: Account activity
+    description: Log-in history, sessions and account events tied to a person.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: ccpa, item: "1798.140(v)(1)(F)"}
+    hints:
+      name_hints: [last_login, login_history, session_log, audit_actor]
+
+  - id: personal.precise_location_history
+    label: Location history
+    description: A track of where a person has been over time, such as trips, check-ins or movement logs.
+    group: personal
+    kind: value
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(C)"}
+      - {source: pipl, item: "Art. 28"}
+      - {source: vcdpa, item: "59.1-575"}
+    hints:
+      name_hints: [location_history, trip_log, check_ins]
+
+  - id: special.prescription
+    label: Prescriptions and medication
+    description: Medicines a person takes or was prescribed.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: hipaa, item: "164.501"}
+    hints:
+      name_hints: [medication, prescription, dosage, drug_name]
+      cues: [prescribed, mg twice daily, repeat prescription]
+
+  - id: special.lab_result
+    label: Lab and test results
+    description: Blood tests, scans, pathology and other clinical test results of a person.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: hipaa, item: "164.501"}
+    hints:
+      name_hints: [lab_result, test_result, pathology_report, scan_result]
+      cues: [test came back, lab results, biopsy]
+
+  - id: special.vaccination
+    label: Vaccination status
+    description: Whether and when a person was vaccinated.
+    group: special
+    kind: value
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+    hints:
+      name_hints: [vaccination_status, vaccine_dose]
+
+  - id: special.sexual_health
+    label: Sexual health
+    description: HIV status, sexually transmitted infections and related testing or treatment.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: au_privacy, item: "s. 6(1)"}
+    hints:
+      name_hints: [hiv_status, sti_test]
+      cues: [hiv positive, sti test]
+
+  - id: special.gender_identity
+    label: Gender identity
+    description: A person's transgender or non-binary status, or gender-affirming care.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+    hints:
+      name_hints: [transgender_status, gender_identity_status]
+      cues: [gender-affirming, transitioning]
+
+  - id: special.neural
+    label: Neural data
+    description: Data from measuring the activity of a person's nervous system, such as EEG or brain-computer interfaces.
+    group: special
+    kind: value
+    sensitivity: restricted
+    handling: block
+    hints:
+      name_hints: [eeg, neural_signal, brain_activity]
+
+  - id: financial.loan
+    label: Loans and mortgages
+    description: Loan and mortgage amounts, terms, repayments and arrears of a person.
+    group: financial
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: glba, item: "15 U.S.C. 6809(4)"}
+    hints:
+      name_hints: [mortgage_balance, loan_amount, repayment_schedule]
+
+  - id: financial.pension
+    label: Pension and retirement
+    description: Pension numbers, contributions and retirement savings of a person.
+    group: financial
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: glba, item: "15 U.S.C. 6809(4)"}
+    hints:
+      name_hints: [pension_number, retirement_balance, pension_contribution]
+
+  - id: financial.payslip
+    label: Payslips
+    description: A person's payslips, with gross and net pay, deductions and payroll ids.
+    group: financial
+    kind: value
+    sensitivity: confidential
+    handling: redact
+    refs:
+      - {source: glba, item: "15 U.S.C. 6809(4)"}
+    hints:
+      name_hints: [payslip, net_pay, gross_pay, payroll_id]
+
+  - id: financial.bankruptcy
+    label: Insolvency and bankruptcy
+    description: Bankruptcy, insolvency or debt-relief proceedings of a person.
+    group: financial
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: fcra, item: "15 U.S.C. 1681a(d)"}
+    hints:
+      name_hints: [bankruptcy_status]
+      cues: [filed for bankruptcy, insolvency proceedings, debt relief order]
+
+  - id: credential.cloud_key
+    label: Cloud provider credentials
+    description: Access keys and service-account keys for AWS, Google Cloud, Azure and similar platforms.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(B)"}
+    hints:
+      name_hints: [aws_access_key_id, aws_secret_access_key, service_account_key, azure_storage_key, sas_token]
+
+  - id: credential.code_host_token
+    label: Source-control tokens
+    description: Personal access and deploy tokens for GitHub, GitLab, Bitbucket and similar.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(B)"}
+    hints:
+      name_hints: [github_token, gitlab_token, deploy_token]
+
+  - id: credential.messaging_token
+    label: Chat and webhook tokens
+    description: Bot tokens and webhook URLs for Slack, Teams, Discord and similar.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(B)"}
+    hints:
+      name_hints: [slack_token, slack_webhook, webhook_url, bot_token]
+
+  - id: credential.payment_key
+    label: Payment provider keys
+    description: Secret keys for Stripe, PayPal, Adyen and other payment providers.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: pci_dss, item: "Requirement 3"}
+    hints:
+      name_hints: [stripe_key, stripe_secret, paypal_secret]
+
+  - id: credential.jwt
+    label: JSON Web Token
+    description: A signed JSON Web Token that grants access.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(B)"}
+    hints:
+      name_hints: [jwt, id_token]
+
+  - id: credential.kubeconfig
+    label: Cluster configuration
+    description: Kubeconfig files and cluster credentials.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [kubeconfig, cluster_token]
+
+  - id: credential.certificate
+    label: Certificate bundle with key
+    description: A PKCS#12 or PFX bundle, or a certificate shipped with its private key.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [pfx, p12, keystore]
+
+  - id: credential.encryption_key
+    label: Encryption key
+    description: A data, master or key-management key used to encrypt information.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [encryption_key, kms_key, master_key, data_key]
+
+  - id: credential.network
+    label: Network credentials
+    description: Wi-Fi passwords, VPN pre-shared keys and router credentials.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [wifi_password, psk, vpn_secret]
+
+  - id: credential.database_password
+    label: Database password
+    description: A password for a database or data-warehouse account.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    hints:
+      name_hints: [db_password, database_password]
+
+  - id: confidential.revenue
+    label: Revenue and sales
+    description: Non-public revenue, sales, bookings and recurring-revenue figures.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [revenue, sales_amount, bookings, mrr]
+      cues: [arr, monthly recurring revenue, quarterly revenue, sales figures]
+
+  - id: confidential.margins
+    label: Costs and margins
+    description: Unit costs, purchase prices, gross and net margins.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [margin, cost_price, buying_price, unit_cost]
+      cues: [gross margin, unit economics, cost of goods]
+
+  - id: confidential.forecasts
+    label: Forecasts and projections
+    description: Financial forecasts, projections, targets and guidance not yet published.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [forecast, projection, sales_target]
+      cues: [forecast, projections, guidance for next quarter]
+
+  - id: confidential.budget
+    label: Budgets and spending
+    description: Budgets, spending plans, burn rate and runway.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [budget, spend_plan]
+      cues: [budget, burn rate, runway]
+
+  - id: confidential.fundraising
+    label: Fundraising and valuation
+    description: Funding rounds, term sheets, valuations, cap tables and investor terms.
+    group: confidential
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [cap_table, valuation, investor_name]
+      cues: [term sheet, valuation, funding round, cap table]
+
+  - id: confidential.pricing
+    label: Pricing and discounts
+    description: Price lists, negotiated prices, discount rates and pricing strategy not offered publicly.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [discount_rate, price_list, negotiated_price]
+      cues: [special discount, custom price, price increase, pricing strategy]
+
+  - id: confidential.tax_planning
+    label: Corporate tax
+    description: The organization's tax positions, planning and disputes.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      cues: [transfer pricing, tax position, tax ruling]
+
+  - id: confidential.restructuring
+    label: Restructuring and layoffs
+    description: Planned reorganizations, redundancies, layoffs and closures.
+    group: confidential
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      cues: [restructuring plan, redundancies, layoffs, reduction in force, site closure]
+
+  - id: confidential.marketing
+    label: Unreleased campaigns
+    description: Marketing campaigns, announcements and press releases before launch.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      cues: [campaign launch, press embargo, announcement date]
+
+  - id: confidential.privileged
+    label: Legally privileged
+    description: Communications protected by attorney-client or legal advice privilege.
+    group: confidential
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      cues: [attorney-client privileged, legally privileged, legal professional privilege]
+
+  - id: confidential.cui
+    label: Controlled unclassified information
+    description: Government information marked or handled as CUI under 32 CFR Part 2002.
+    group: confidential
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: cui, item: "32 CFR 2002.4"}
+    hints:
+      cues: [controlled unclassified information, cui//]
+
+  - id: confidential.classified
+    label: Classified information
+    description: Government information classified as confidential, secret or top secret.
+    group: confidential
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    hints:
+      cues: [top secret, classified information, noforn]
+
+  - id: confidential.ai_assets
+    label: AI models, prompts and training data
+    description: Proprietary model weights, fine-tuning datasets, evaluation sets and system prompts.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [model_weights, system_prompt, training_dataset]
+      cues: [model weights, system prompt, fine-tuning dataset, training data]
+
+  - id: confidential.vendor_risk
+    label: Vendor and security assessments
+    description: Security questionnaires, penetration-test reports and audit reports received from or given to partners.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: soc2, item: "C1.1"}
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      cues: [soc 2 report, security questionnaire, pen test report]

@@ -57,6 +57,12 @@
       "items": {
         "$ref": "#/$defs/Extension"
       }
+    },
+    "classifications": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Classification_setting"
+      }
     }
   },
   "required": [
@@ -385,6 +391,13 @@
         },
         "status": {
           "$ref": "#/$defs/Status"
+        },
+        "name_hints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [
@@ -539,6 +552,48 @@
         }
       },
       "required": [],
+      "additionalProperties": false
+    },
+    "Classification_setting": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "handling": {
+          "$ref": "#/$defs/Handling"
+        },
+        "name_hints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "required": [
+        "class",
+        "reason",
+        "status"
+      ],
       "additionalProperties": false
     }
   }

@@ -119,6 +119,20 @@ class Model:
         ref = doc["catalog"]
         if ref["name"] != self.catalog.name:
             errs.append(f"catalog: model uses '{ref['name']}', loaded catalog is '{self.catalog.name}'")
+        self.settings = {}
+        for st in doc.get("classifications", []):
+            cid = st["class"]
+            if cid not in self.catalog:
+                errs.append(f"classifications/{cid}: not a class of the '{self.catalog.name}' catalog")
+                continue
+            if cid in self.settings:
+                errs.append(f"classifications/{cid}: listed more than once")
+            base = self.catalog.get(cid)
+            if "sensitivity" in st and SENSITIVITY.index(st["sensitivity"]) < SENSITIVITY.index(base["sensitivity"]):
+                errs.append(f"classifications/{cid}: sensitivity lower than the catalog's")
+            if "handling" in st and HANDLING.index(st["handling"]) < HANDLING.index(base["handling"]):
+                errs.append(f"classifications/{cid}: handling less protective than the catalog's")
+            self.settings[cid] = st
         self.concepts = {}
         for c in doc.get("concepts", []):
             if c["id"] in self.catalog or c["id"] in self.concepts:
@@ -126,7 +140,8 @@ class Model:
             if c["extends"] not in self.catalog:
                 errs.append(f"concepts/{c['id']}: extends unknown class {c['extends']}")
                 continue
-            base = self.catalog.get(c["extends"])
+            base = dict(self.catalog.get(c["extends"]), **{k: v for k, v in self.settings.get(c["extends"], {}).items()
+                                                            if k in ("sensitivity", "handling")})
             if "sensitivity" in c and SENSITIVITY.index(c["sensitivity"]) < SENSITIVITY.index(base["sensitivity"]):
                 errs.append(f"concepts/{c['id']}: sensitivity lower than {c['extends']}")
             if "handling" in c and HANDLING.index(c["handling"]) < HANDLING.index(base["handling"]):
@@ -171,10 +186,12 @@ class Model:
         return self.catalog.get(self.concepts[cid]["extends"]) if cid in self.concepts else self.catalog.get(cid)
 
     def profile(self, cid):
-        """(sensitivity, handling) of a class or concept."""
+        """(sensitivity, handling) of a class or concept, after the model's classification settings."""
         base = self.base_class(cid)
+        st = self.settings.get(base["id"], {})
+        s, h = st.get("sensitivity", base["sensitivity"]), st.get("handling", base["handling"])
         c = self.concepts.get(cid, {})
-        return c.get("sensitivity", base["sensitivity"]), c.get("handling", base["handling"])
+        return stricter(c.get("sensitivity", s), s, SENSITIVITY), stricter(c.get("handling", h), h, HANDLING)
 
     def label(self, cid):
         return (self.concepts.get(cid) or self.catalog.get(cid))["label"]

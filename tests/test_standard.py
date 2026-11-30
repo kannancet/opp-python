@@ -16,9 +16,9 @@ def ex():
 
 def test_baseline_catalog_conforms():
     c = opp.baseline()
-    assert len(c.classes) >= 80
+    assert len(c.classes) >= 170
     groups = {cl["group"] for cl in c.classes.values()}
-    assert groups == {"personal", "financial", "special", "credential", "confidential"}
+    assert groups == {"personal", "financial", "special", "credential", "confidential", "national_id"}
     # every GDPR Art. 9 class is restricted and blocked by default
     for cid, cl in c.classes.items():
         if cid.startswith("special."):
@@ -75,3 +75,24 @@ def test_industry_presets():
     assert opp.preset_for_naics("622110")["id"] == "healthcare"
     assert "special.health" in p["healthcare"]["focus_classes"]
     assert opp.preset_for_naics("999999")["id"] == "generic"
+
+
+def test_classification_settings_make_a_class_stricter():
+    d = opp.read(EX)
+    d["classifications"] = [{"class": "confidential.revenue", "sensitivity": "restricted", "handling": "block",
+                             "name_hints": ["net_sales"], "reason": "Inside information until results day.", "status": "certified"}]
+    m = opp.Model(d)
+    assert m.profile("confidential.revenue") == ("restricted", "block")
+    assert m.action("confidential.revenue", "internal") == "block"          # restricted + internal -> handling
+    plain = opp.read(EX)
+    plain.pop("classifications", None)
+    assert opp.Model(plain).action("confidential.revenue", "internal") == "allow"
+
+
+def test_classification_settings_cannot_loosen_or_invent_classes():
+    d = opp.read(EX)
+    d["classifications"] = [{"class": "special.health", "sensitivity": "public", "reason": "x", "status": "proposed"},
+                            {"class": "org.made_up", "reason": "x", "status": "proposed"}]
+    errs = opp.validate(d)
+    assert any("special.health: sensitivity lower" in e for e in errs)
+    assert any("org.made_up: not a class" in e for e in errs)
