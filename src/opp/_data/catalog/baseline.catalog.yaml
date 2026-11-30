@@ -1,0 +1,468 @@
+# OPP baseline catalog. Every privacy model can use these classes; organizations add their own
+# concepts in their model. References cite the source's own numbering; check them against the
+# official text before relying on them in a legal context.
+opp: "0.1.0.dev0"
+name: baseline
+version: "0.1.0"
+description: >-
+  Classes of personal, special-category, credential and business-confidential data, with default
+  sensitivity and handling, and where GDPR, HIPAA, PCI DSS and the CCPA name them.
+
+references:
+  - id: gdpr
+    title: Regulation (EU) 2016/679 (General Data Protection Regulation)
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  - id: hipaa
+    title: HIPAA Privacy Rule, de-identification safe harbor, 45 CFR 164.514(b)(2)
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514
+  - id: pci_dss
+    title: PCI Data Security Standard v4.0
+    url: https://www.pcisecuritystandards.org/
+  - id: ccpa
+    title: California Consumer Privacy Act as amended by the CPRA, Cal. Civ. Code 1798.140
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.140
+  - id: eu_trade_secrets
+    title: Directive (EU) 2016/943 on the protection of trade secrets
+    url: https://eur-lex.europa.eu/eli/dir/2016/943/oj
+
+groups:
+  - id: personal
+    label: Personal data
+    description: Information that identifies a person or can be linked to one (GDPR Art. 4(1)).
+  - id: special
+    label: Special-category data
+    description: Personal data that law protects most strictly (GDPR Art. 9 and 10).
+  - id: credential
+    label: Credentials and secrets
+    description: Anything that grants access. Its leak is already the incident.
+  - id: confidential
+    label: Business-confidential information
+    description: Information about the organization that it keeps secret; not necessarily personal.
+
+classes:
+  # ---------------------------------------------------------------- personal: values
+  - id: personal.name
+    label: Person's name
+    description: A private person's full or partial name. Not public figures.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(A)"}
+    hints:
+      name_hints: [name, first_name, last_name, surname, given_name, family_name, full_name, firstname, lastname, contact_name, customer_name, patient_name, employee_name, cardholder, card_holder, holder_name, account_holder, recipient_name]
+      value_types: [PERSON]
+
+  - id: personal.date_of_birth
+    label: Date of birth or personal date
+    description: A date of birth, or another date tied to one person such as an admission or death date.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(C)", note: "all elements of dates except year"}
+    hints:
+      name_hints: [dob, birth_date, birthdate, date_of_birth, birthday, admission_date, discharge_date, date_of_death]
+      value_types: [DOB]
+
+  - id: personal.address
+    label: Postal address
+    description: A street address, or any geographic unit smaller than a region.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(B)"}
+    hints:
+      name_hints: [address, street, address_line, addr, postcode, postal_code, zip, zip_code, house_number]
+      value_types: [ADDRESS]
+
+  - id: personal.location
+    label: Precise location
+    description: Coordinates or a place that pins down where a person is or was.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: generalize
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(C)", note: "precise geolocation"}
+    hints:
+      name_hints: [latitude, longitude, lat, lng, lon, geo, gps, coordinates, geolocation]
+      value_types: [LOCATION]
+
+  - id: personal.email
+    label: Email address
+    description: A person's email address.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(F)"}
+    hints:
+      name_hints: [email, e_mail, mail, email_address, emailaddress]
+      value_types: [EMAIL]
+
+  - id: personal.phone
+    label: Phone or fax number
+    description: A telephone, mobile or fax number of a person.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(D)"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(E)"}
+    hints:
+      name_hints: [phone, telephone, mobile, cell, fax, phone_number, tel, msisdn]
+      value_types: [PHONE]
+
+  - id: personal.username
+    label: Username or handle
+    description: A login name, handle or account name that points to one person.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    hints:
+      name_hints: [username, user_name, login, handle, screen_name, account_name, upn]
+      value_types: [USERNAME]
+
+  - id: personal.government_id
+    label: Government identifier
+    description: A national ID, social security, tax, passport or driving-licence number.
+    group: personal
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(G)"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(K)"}
+      - {source: ccpa, item: "1798.140(ae)(1)(A)"}
+    hints:
+      name_hints: [ssn, social_security, national_id, nin, tax_id, tin, passport, passport_number, driver_license, driving_licence, licence_number, nric, aadhaar, bsn, personnummer]
+      value_types: [ID_NUMBER]
+
+  - id: personal.account_number
+    label: Financial account number
+    description: A bank account number or IBAN belonging to a person.
+    group: personal
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(J)"}
+      - {source: ccpa, item: "1798.140(ae)(1)(B)"}
+    hints:
+      name_hints: [iban, account_number, bank_account, acct, bic, routing_number, sort_code]
+      value_types: [IBAN]
+
+  - id: personal.payment_card
+    label: Payment card data
+    description: A card number (PAN), with or without its expiry and holder name. Security codes belong to credential.card_authentication.
+    group: personal
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: pci_dss, item: "Primary account number (PAN)"}
+    hints:
+      name_hints: [card_number, credit_card, cc_number, pan, card_no]
+      value_types: [CARD]
+
+  - id: personal.record_identifier
+    label: Record identifier
+    description: An organization's number for a person, such as a customer, employee, patient, member or case number.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(H)", note: "medical record numbers"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(I)", note: "health plan beneficiary numbers"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(R)", note: "any other unique identifying number"}
+    hints:
+      name_hints: [customer_id, client_id, employee_id, patient_id, member_id, mrn, case_number, policy_number, student_id]
+      value_types: [ID_NUMBER]
+
+  - id: personal.online_identifier
+    label: Online or device identifier
+    description: An IP or MAC address, device ID, cookie ID or advertising ID that can single out a person.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: gdpr, item: "Art. 4(1)", note: "online identifiers; see Recital 30"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(M)"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(O)"}
+    hints:
+      name_hints: [ip, ip_address, client_ip, remote_addr, mac, mac_address, device_id, imei, idfa, gaid, cookie_id, last_login_ip, create_ip]
+      value_types: [IP, MAC]
+
+  - id: personal.vehicle_identifier
+    label: Vehicle identifier
+    description: A licence plate, VIN or vehicle serial number.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: pseudonymize
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(L)"}
+    hints:
+      name_hints: [vin, license_plate, licence_plate, plate_number, registration_number]
+
+  - id: personal.image
+    label: Photo or voice of a person
+    description: A full-face photograph or comparable image, or a voice recording.
+    group: personal
+    kind: value
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: hipaa, item: "164.514(b)(2)(i)(Q)"}
+    hints:
+      name_hints: [photo, avatar, picture, selfie, portrait, profile_image, voice_recording]
+
+  - id: personal.affiliation
+    label: Person's organization
+    description: The employer, school or private organization a named person belongs to.
+    group: personal
+    kind: value
+    sensitivity: internal
+    handling: allow
+    hints:
+      name_hints: [employer, company_name, organization, organisation, school]
+      value_types: [ORG]
+
+  # ---------------------------------------------------------------- special categories (topics)
+  - id: special.health
+    label: Health data
+    description: A person's physical or mental health, diagnoses, treatment, medication, disability or health care.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: gdpr, item: "Art. 4(15)"}
+      - {source: ccpa, item: "1798.140(ae)(2)(B)"}
+    hints:
+      name_hints: [diagnosis, icd10, icd_code, condition, medication, prescription, treatment, allergy, disability, sick_leave_reason, health_status]
+      cues: [diagnosed with, prescribed, chemotherapy, on sick leave for, mental health, therapy session, blood test, disability]
+
+  - id: special.genetic
+    label: Genetic data
+    description: Inherited or acquired genetic characteristics, such as sequencing or test results.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: gdpr, item: "Art. 4(13)"}
+    hints:
+      name_hints: [genotype, dna, gene, snp, sequencing_result]
+      cues: [genetic test, carrier of the, DNA sample, BRCA]
+
+  - id: special.biometric
+    label: Biometric data used to identify
+    description: Fingerprints, face templates, iris scans or voiceprints used to identify a person.
+    group: special
+    kind: value
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: gdpr, item: "Art. 4(14)"}
+      - {source: hipaa, item: "164.514(b)(2)(i)(P)"}
+    hints:
+      name_hints: [fingerprint, face_template, faceprint, iris, voiceprint, biometric]
+
+  - id: special.ethnic_origin
+    label: Racial or ethnic origin
+    description: A person's race or ethnic origin.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: ccpa, item: "1798.140(ae)(1)(E)"}
+    hints:
+      name_hints: [race, ethnicity, ethnic_origin, ethnic_group]
+
+  - id: special.political_opinion
+    label: Political opinions
+    description: A person's political opinions, party membership or voting.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+    hints:
+      name_hints: [political_party, party_membership, voting_intention]
+      cues: [voted for, member of the party, political views]
+
+  - id: special.belief
+    label: Religious or philosophical beliefs
+    description: A person's religion or philosophical beliefs.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: ccpa, item: "1798.140(ae)(1)(E)"}
+    hints:
+      name_hints: [religion, faith, denomination, belief]
+
+  - id: special.trade_union
+    label: Trade-union membership
+    description: Whether a person belongs to a trade union, and union activity.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: ccpa, item: "1798.140(ae)(1)(E)"}
+    hints:
+      name_hints: [union_member, union_membership, trade_union]
+      cues: [union member, union representative, joined the union]
+
+  - id: special.sex_life
+    label: Sex life or sexual orientation
+    description: A person's sex life or sexual orientation.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 9(1)"}
+      - {source: ccpa, item: "1798.140(ae)(2)(C)"}
+    hints:
+      name_hints: [sexual_orientation, orientation]
+
+  - id: special.criminal
+    label: Criminal convictions and offences
+    description: Criminal records, convictions, offences or related security measures.
+    group: special
+    kind: topic
+    sensitivity: restricted
+    handling: block
+    refs:
+      - {source: gdpr, item: "Art. 10"}
+    hints:
+      name_hints: [criminal_record, conviction, offence, offense, background_check_result]
+      cues: [convicted of, criminal record, arrested for, pleaded guilty]
+
+  # ---------------------------------------------------------------- credentials
+  - id: credential.secret
+    label: Password, key or token
+    description: A password, PIN, passphrase, security answer, API key, access or refresh token, or private key.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: ccpa, item: "1798.140(ae)(1)(B)", note: "account log-in with password or credentials"}
+    hints:
+      name_hints: [password, passwd, pwd, pin, secret, api_key, apikey, token, access_token, refresh_token, private_key, client_secret, security_answer, hash, salt, fcm_token, push_token]
+      value_types: [SECRET, API_KEY]
+
+  - id: credential.card_authentication
+    label: Card security data
+    description: Card verification codes, PIN blocks or full magnetic-stripe data.
+    group: credential
+    kind: value
+    sensitivity: restricted
+    handling: redact
+    refs:
+      - {source: pci_dss, item: "Sensitive authentication data"}
+    hints:
+      name_hints: [cvv, cvc, cvv2, card_pin, track_data]
+
+  # ---------------------------------------------------------------- business-confidential (topics)
+  - id: confidential.marking
+    label: Marked confidential
+    description: Content carrying an explicit confidentiality marking such as CONFIDENTIAL, internal only, do not share, under NDA, or privileged.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    hints:
+      cues: [confidential, internal only, do not share, do not forward, under nda, privileged and confidential, strictly confidential, not for distribution]
+
+  - id: confidential.financial
+    label: Internal financials
+    description: Non-public revenue, margins, forecasts, budgets, pricing, invoices, payroll totals or fundraising.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      name_hints: [revenue, margin, cost_price, buying_price, forecast, budget, salary_band, discount_rate]
+      cues: [arr, revenue, gross margin, forecast, burn rate, runway, budget, term sheet, valuation]
+
+  - id: confidential.people
+    label: HR matters
+    description: Hiring, performance, compensation, discipline, absence or termination of staff.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    hints:
+      name_hints: [salary, compensation, bonus, performance_rating, review_score, disciplinary, termination_reason]
+      cues: [performance review, salary increase, disciplinary, termination, offer letter, pip]
+
+  - id: confidential.legal
+    label: Legal matters
+    description: Contracts, disputes, litigation, regulatory investigations, legal advice and settlements.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    hints:
+      cues: [settlement, litigation, lawsuit, legal advice, attorney-client, regulatory inquiry, breach of contract]
+
+  - id: confidential.security
+    label: Security details
+    description: Infrastructure layout, internal hostnames, vulnerabilities, incidents and access configuration.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    hints:
+      name_hints: [hostname, host, internal_url, firewall_rule, vulnerability]
+      value_types: [HOSTNAME]
+      cues: [vulnerability, cve-, incident report, root cause, firewall rule, vpn, penetration test]
+
+  - id: confidential.customers
+    label: Customer relationships
+    description: Named customers' deals, contracts, accounts, support cases and pipeline.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    hints:
+      cues: [renewal, churn risk, pipeline, deal size, signed with, account plan]
+
+  - id: confidential.product
+    label: Unreleased product and source
+    description: Roadmaps, unreleased features, designs, specifications and source code.
+    group: confidential
+    kind: topic
+    sensitivity: confidential
+    handling: block
+    refs:
+      - {source: eu_trade_secrets, item: "Art. 2(1)"}
+    hints:
+      cues: [roadmap, unreleased, launch date, internal spec, design doc, codename]

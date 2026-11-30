@@ -1,0 +1,483 @@
+opp: 0.1.0.dev0
+name: industries
+version: 0.1.0
+description: 'Starting points for a privacy model by industry: the catalog classes that matter most, and the identifiers
+  and documents typical of the business. A generator or an admin starts from a preset and edits it; presets never
+  lower a class''s sensitivity. Industries are matched by NAICS 2022 code prefix (longest prefix wins); NAICS is
+  a work of the U.S. Census Bureau in the public domain.'
+presets:
+- id: generic
+  label: Generic
+  description: General business, or industry unknown
+  naics_prefixes:
+  - '54'
+  - '56'
+  - '6242'
+  - '813'
+  focus_classes:
+  - confidential.marking
+  - confidential.financial
+  - confidential.people
+  - confidential.customers
+  - confidential.product
+  typical_identifiers:
+  - customer number
+  - order number
+  - employee ID
+  typical_documents:
+  - email
+  - chat message to an AI assistant
+  - meeting notes
+  - spreadsheet excerpt
+- id: healthcare
+  label: Healthcare
+  description: 'PHI: patients, MRNs, insurance/member IDs, diagnoses, claims, clinical documents'
+  naics_prefixes:
+  - '524114'
+  - '541714'
+  - '541940'
+  - '62'
+  focus_classes:
+  - confidential.marking
+  - confidential.people
+  - confidential.customers
+  - confidential.legal
+  - confidential.security
+  - special.health
+  - special.genetic
+  - personal.record_identifier
+  - personal.date_of_birth
+  typical_identifiers:
+  - medical record number (MRN)
+  - health insurance member ID
+  - national health number
+  - NPI or practitioner registration number
+  - claim number
+  - specimen/accession number
+  typical_documents:
+  - discharge summary
+  - referral letter
+  - lab report
+  - insurance claim
+  - prior-authorization request
+  - appointment reminder
+  - clinical trial site report
+- id: finance
+  label: Finance
+  description: accounts, IBAN/card, transactions, KYC/AML, loans, positions, tax IDs
+  naics_prefixes:
+  - '52'
+  - '5412'
+  - '55'
+  - '56144'
+  - '56145'
+  - '7132'
+  - '813211'
+  - '813212'
+  - '813219'
+  focus_classes:
+  - confidential.marking
+  - confidential.financial
+  - confidential.customers
+  - confidential.legal
+  - confidential.security
+  - personal.account_number
+  - personal.payment_card
+  - personal.government_id
+  typical_identifiers:
+  - IBAN
+  - account number
+  - card PAN (masked or full)
+  - SWIFT/BIC
+  - tax ID / VAT number
+  - loan or policy number
+  - LEI
+  typical_documents:
+  - KYC review
+  - loan application
+  - transaction dispute
+  - audit working paper
+  - board financial pack
+  - SAR/AML alert note
+  - invoice run
+- id: legal
+  label: Legal
+  description: matters, case numbers, parties, privileged advice, contracts, court files
+  naics_prefixes:
+  - '533'
+  - '5411'
+  - '922110'
+  - '922130'
+  focus_classes:
+  - confidential.marking
+  - confidential.legal
+  - confidential.customers
+  - confidential.financial
+  - confidential.people
+  - special.criminal
+  - personal.record_identifier
+  typical_identifiers:
+  - matter number
+  - court case number
+  - docket number
+  - bar/registration number
+  - contract reference
+  typical_documents:
+  - engagement letter
+  - settlement agreement draft
+  - privileged memo
+  - court filing excerpt
+  - NDA
+  - due-diligence report
+  - case status email
+- id: hr
+  label: HR and staffing
+  description: 'employees and candidates: salaries, reviews, assessments, absence, payroll IDs'
+  naics_prefixes:
+  - '541214'
+  - '541612'
+  - '5613'
+  - '611430'
+  - '813930'
+  - '814'
+  focus_classes:
+  - confidential.marking
+  - confidential.people
+  - confidential.financial
+  - confidential.legal
+  - special.health
+  - special.trade_union
+  - special.criminal
+  - personal.government_id
+  typical_identifiers:
+  - employee ID
+  - payroll number
+  - social security / national insurance number
+  - candidate ID
+  - bank account for salary
+  typical_documents:
+  - offer letter
+  - performance review
+  - absence record
+  - payroll change
+  - disciplinary note
+  - 360 feedback summary
+  - candidate scorecard
+- id: software_ip
+  label: Software and IP
+  description: source code, repos, hostnames, credentials, tickets, unreleased features
+  naics_prefixes:
+  - '5132'
+  - '518'
+  - '5415'
+  focus_classes:
+  - confidential.marking
+  - confidential.security
+  - confidential.product
+  - confidential.customers
+  - credential.secret
+  - personal.online_identifier
+  typical_identifiers:
+  - internal hostname
+  - API key
+  - service account
+  - ticket ID (e.g. ABC-1234)
+  - tenant ID
+  - commit hash
+  typical_documents:
+  - incident postmortem
+  - config file
+  - pull-request description
+  - support ticket
+  - architecture doc
+  - on-call log
+- id: manufacturing
+  label: Manufacturing
+  description: formulations, process specs, BOMs, part/lot/serial numbers, supplier pricing, quality/recall records
+  naics_prefixes:
+  - '31'
+  - '32'
+  - '33'
+  - '541380'
+  - '54142'
+  - '541713'
+  - '541715'
+  focus_classes:
+  - confidential.marking
+  - confidential.product
+  - confidential.financial
+  - confidential.customers
+  - confidential.security
+  typical_identifiers:
+  - part number
+  - lot/batch number
+  - serial number
+  - PO number
+  - supplier ID
+  - drawing number with revision
+  typical_documents:
+  - batch record
+  - non-conformance report
+  - supplier quote
+  - bill of materials
+  - engineering change order
+  - quality audit finding
+  - recall notice draft
+- id: energy_utilities
+  label: Energy utilities
+  description: 'critical infrastructure: SCADA/OT, substations, pipelines, outage plans, meter and customer account
+    numbers'
+  naics_prefixes:
+  - '22'
+  - '486'
+  - '562'
+  focus_classes:
+  - confidential.marking
+  - confidential.security
+  - confidential.customers
+  - confidential.financial
+  - confidential.legal
+  - personal.address
+  - personal.record_identifier
+  typical_identifiers:
+  - meter number / MPAN / MPRN
+  - customer account number
+  - substation or asset ID
+  - OT hostname or IP
+  - permit number
+  typical_documents:
+  - outage report
+  - SCADA change request
+  - meter-reading dispute
+  - grid interconnection study
+  - pipeline integrity report
+  - customer billing complaint
+  - environmental permit filing
+- id: government_public
+  label: Government public
+  description: citizen and case records, national IDs, benefits, procurement, classification/handling markings
+  naics_prefixes:
+  - '813940'
+  - '92'
+  - '923'
+  focus_classes:
+  - confidential.marking
+  - confidential.people
+  - confidential.legal
+  - confidential.security
+  - confidential.financial
+  - personal.government_id
+  - special.criminal
+  - special.political_opinion
+  typical_identifiers:
+  - national ID / social security number
+  - case number
+  - benefit claim reference
+  - tax reference
+  - tender reference
+  - passport number
+  typical_documents:
+  - case file note
+  - benefit determination letter
+  - procurement tender evaluation
+  - FOI response draft
+  - council briefing
+  - permit application
+  - inspection report
+- id: retail_consumer
+  label: Retail consumer
+  description: 'consumer PII at scale: loyalty/order numbers, payment data, bookings, guests, promotions, supplier
+    terms'
+  naics_prefixes:
+  - '44'
+  - '45'
+  - '5321'
+  - '5322'
+  - '5323'
+  - '541921'
+  - '5615'
+  - '71'
+  - '72'
+  - '81'
+  focus_classes:
+  - confidential.marking
+  - confidential.customers
+  - confidential.financial
+  - confidential.product
+  - personal.payment_card
+  - personal.address
+  - personal.record_identifier
+  typical_identifiers:
+  - order number
+  - loyalty member number
+  - card last four digits
+  - booking/reservation code
+  - SKU
+  - gift card number
+  typical_documents:
+  - customer complaint
+  - order and refund thread
+  - loyalty campaign brief
+  - store performance report
+  - booking confirmation
+  - supplier promotion agreement
+  - reservation list
+- id: telecom_media
+  label: Telecom media
+  description: subscriber data (MSISDN/IMSI/ICCID), CDRs, unreleased content, embargoes, sources, talent and rights
+    deals
+  naics_prefixes:
+  - '51'
+  - '54143'
+  - '5418'
+  - '541922'
+  - '711'
+  focus_classes:
+  - confidential.marking
+  - confidential.customers
+  - confidential.product
+  - confidential.legal
+  - confidential.financial
+  - personal.online_identifier
+  - personal.location
+  - personal.phone
+  typical_identifiers:
+  - phone number (MSISDN)
+  - IMSI
+  - ICCID / SIM number
+  - IMEI
+  - subscriber account number
+  - contract/rights reference
+  typical_documents:
+  - subscriber support ticket
+  - number-porting request
+  - CDR export
+  - embargoed press release
+  - editorial planning notes
+  - talent or rights agreement
+  - ad campaign plan
+- id: education
+  label: Education
+  description: student records (FERPA/GDPR), student IDs, grades, admissions, research participant data
+  naics_prefixes:
+  - '519210'
+  - '541720'
+  - '61'
+  - '6244'
+  focus_classes:
+  - confidential.marking
+  - confidential.people
+  - confidential.legal
+  - confidential.financial
+  - personal.record_identifier
+  - personal.date_of_birth
+  - special.health
+  typical_identifiers:
+  - student ID
+  - applicant number
+  - course/section code
+  - national student number
+  - research participant ID
+  typical_documents:
+  - student record note
+  - grade appeal
+  - admissions decision email
+  - IEP / special-needs plan
+  - research ethics application
+  - parent-teacher message
+  - transcript request
+- id: transport_logistics
+  label: Transport logistics
+  description: shipments, waybill/BOL/AWB/container numbers, VINs, routes, drivers/passengers, customs, wholesale
+    supply chain
+  naics_prefixes:
+  - '42'
+  - '48'
+  - '49'
+  - '541614'
+  focus_classes:
+  - confidential.marking
+  - confidential.customers
+  - confidential.financial
+  - confidential.security
+  - personal.location
+  - personal.vehicle_identifier
+  - personal.address
+  typical_identifiers:
+  - tracking number
+  - bill of lading number
+  - air waybill number
+  - container number (ISO 6346)
+  - VIN
+  - licence plate
+  - HS tariff code
+  - EORI number
+  typical_documents:
+  - shipment exception email
+  - bill of lading
+  - customs declaration
+  - delivery manifest
+  - driver incident report
+  - freight rate sheet
+  - warehouse inventory export
+- id: real_estate_construction
+  label: Real estate construction
+  description: property and tenant data, leases, parcel/permit numbers, bids and tenders, site plans
+  naics_prefixes:
+  - '23'
+  - '53'
+  - '5413'
+  - '54141'
+  - '5612'
+  - '5617'
+  focus_classes:
+  - confidential.marking
+  - confidential.financial
+  - confidential.customers
+  - confidential.legal
+  - personal.address
+  - personal.account_number
+  typical_identifiers:
+  - parcel / cadastral number
+  - permit number
+  - lease reference
+  - unit number
+  - project/job number
+  - contractor licence number
+  typical_documents:
+  - tender bid
+  - lease agreement
+  - site inspection report
+  - change order
+  - tenant arrears email
+  - valuation report
+  - planning permit application
+- id: natural_resources
+  label: Natural resources
+  description: 'agriculture, forestry, fishing, mining, oil & gas: land/mineral leases, yields, reserves, well/plot
+    IDs, permits'
+  naics_prefixes:
+  - '11'
+  - '21'
+  - '541360'
+  focus_classes:
+  - confidential.marking
+  - confidential.financial
+  - confidential.legal
+  - confidential.people
+  - personal.location
+  typical_identifiers:
+  - well ID / API number
+  - mineral lease number
+  - land parcel ID
+  - farm or holding ID
+  - livestock tag ID
+  - permit number
+  typical_documents:
+  - field report
+  - lease or royalty statement
+  - drilling or assay report
+  - farm subsidy application
+  - harvest yield sheet
+  - environmental compliance report
+  - seasonal worker roster

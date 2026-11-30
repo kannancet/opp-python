@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "open-privacy-protocol"
+dynamic = ["version"]
+description = "Open Privacy Protocol (OPP) for Python: validate privacy models, resolve sharing rules for PII redaction and confidential AI, and call OPP Engine."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+authors = [{ name = "The Open Privacy Protocol Authors" }]
+keywords = ["privacy", "pii", "pii-redaction", "data-classification", "llm", "ai-agents", "confidential-ai", "gdpr", "hipaa", "mcp", "open-standard"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Libraries",
+  "Typing :: Typed",
+]
+dependencies = ["pyyaml>=6.0", "jsonschema>=4.18"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://openprivacyprotocol.com/"
+Documentation = "https://openprivacyprotocol.com/get-started/"
+Specification = "https://openprivacyprotocol.com/spec/"
+Source = "https://github.com/kannancet/opp-python"
+Issues = "https://github.com/kannancet/opp-python/issues"
+
+[project.scripts]
+opp = "opp.cli:main"
+
+[tool.hatch.version]
+path = "src/opp/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/opp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/opp", "tests", "examples", "README.md", "LICENSE", "NOTICE"]
