@@ -31,7 +31,12 @@ class Fake(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        self._send(200, {"verdict": "pseudonymize", "destination": body["destination"], "findings": [], "safe_content": "<EMAIL_1>"})
+        if self.path == "/v1/explain":
+            return self._send(200, {"query": body["query"], "matches": []})
+        if body["destination"] == "moon":
+            return self._send(422, {"detail": "unknown destination moon"})
+        self._send(200, {"verdict": "pseudonymize", "destination": "partner", "findings": [], "safe_content": "<EMAIL_1>",
+                         "sent": body, "decision": {"obligations": ["check_output"] if body.get("mode") else []}})
 
 
 @pytest.fixture()
@@ -53,5 +58,15 @@ def test_check_and_explain(url):
 def test_errors(url):
     with pytest.raises(EngineError, match="401"):
         EngineClient(url).health()
-    with pytest.raises(Exception, match="unknown destination"):
+    with pytest.raises(EngineError, match="unknown destination"):       # the engine owns the registry
         EngineClient(url, token="t0k").check("x", destination="moon")
+
+
+def test_check_sends_mode_purpose_and_reads_obligations(url):
+    from opp.client import obligations
+    c = EngineClient(url, token="t0k")
+    r = c.check("x", destination="hosted-llm", mode="confidential", purpose="medical_analysis", stage="output")
+    assert r["sent"]["mode"] == "confidential" and r["sent"]["purpose"] == "medical_analysis"
+    assert r["sent"]["stage"] == "output" and r["sent"]["obligations_supported"] is True
+    assert obligations(r) == ["check_output"]
+    assert obligations(c.check("x", destination="partner")) == []

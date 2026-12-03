@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openprivacyprotocol.com/schema/0.2/destinations.schema.json",
+  "title": "OPP destination registry",
+  "type": "object",
+  "properties": {
+    "opp": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "destinations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Destination"
+      }
+    }
+  },
+  "required": [
+    "opp",
+    "name",
+    "destinations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "admin_approval",
+            "contract",
+            "audit_report",
+            "attestation",
+            "client_build"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issued": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "expires": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "verifier": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "Mode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "mechanism": {
+          "enum": [
+            "plaintext",
+            "tee",
+            "fhe",
+            "mpc",
+            "local"
+          ]
+        },
+        "plaintext_access": {
+          "enum": [
+            "none",
+            "enclave",
+            "provider"
+          ]
+        },
+        "key_custody": {
+          "enum": [
+            "client",
+            "provider",
+            "shared"
+          ]
+        },
+        "retention": {
+          "enum": [
+            "none",
+            "transient",
+            "retained"
+          ]
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "assurance": {
+          "enum": [
+            "asserted",
+            "approved",
+            "verified"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "mechanism",
+        "plaintext_access",
+        "key_custody",
+        "retention",
+        "assurance"
+      ],
+      "additionalProperties": false
+    },
+    "Destination": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "internal",
+            "partner",
+            "external_ai",
+            "public"
+          ]
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mode"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "modes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openprivacyprotocol.com/schema/0.2/decision.schema.json",
+  "title": "OPP decision",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "enum": [
+        "allow",
+        "generalize",
+        "pseudonymize",
+        "redact",
+        "block",
+        "review"
+      ]
+    },
+    "destination": {
+      "enum": [
+        "internal",
+        "partner",
+        "external_ai",
+        "public"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      }
+    },
+    "safe_content": {},
+    "model": {
+      "type": "string"
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    }
+  },
+  "required": [
+    "verdict",
+    "destination",
+    "findings",
+    "decision"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sensitivity": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "action": {
+          "enum": [
+            "allow",
+            "generalize",
+            "pseudonymize",
+            "redact",
+            "block",
+            "review"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        },
+        "unmet": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer"
+        },
+        "end": {
+          "type": "integer"
+        },
+        "row": {
+          "type": "integer"
+        },
+        "field": {
+          "type": "string"
+        },
+        "dataset": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "class",
+        "sensitivity",
+        "action",
+        "rule"
+      ],
+      "additionalProperties": false
+    },
+    "Detector": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "human_reviewed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "opp": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "input",
+            "output",
+            "tool_call"
+          ]
+        },
+        "destination": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "enum": [
+                "internal",
+                "partner",
+                "external_ai",
+                "public"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "mechanism": {
+              "enum": [
+                "plaintext",
+                "tee",
+                "fhe",
+                "mpc",
+                "local"
+              ]
+            },
+            "assurance": {
+              "enum": [
+                "asserted",
+                "approved",
+                "verified"
+              ]
+            }
+          },
+          "required": [
+            "category",
+            "mechanism",
+            "assurance"
+          ],
+          "additionalProperties": false
+        },
+        "purpose": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "authorised",
+                "asserted"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "digest"
+          ],
+          "additionalProperties": false
+        },
+        "registry": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "digest"
+          ],
+          "additionalProperties": false
+        },
+        "content_digest": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "enforce_mode",
+              "no_plaintext_fallback",
+              "check_output",
+              "record_decision",
+              "human_approval"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "detectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Detector"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "opp",
+        "at",
+        "expires",
+        "destination",
+        "model",
+        "content_digest",
+        "rules",
+        "obligations"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openprivacyprotocol.com/schema/0.1/model.schema.json",
+  "$id": "https://openprivacyprotocol.com/schema/0.2/model.schema.json",
   "title": "OPP privacy model",
   "type": "object",
   "properties": {
@@ -62,6 +62,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/Classification_setting"
+      }
+    },
+    "purposes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Purpose"
       }
     }
   },
@@ -515,6 +521,31 @@
               },
               "reason": {
                 "type": "string"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requires": {
+                "$ref": "#/$defs/Requires"
+              },
+              "obligations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Obligation"
+                },
+                "uniqueItems": true
+              },
+              "on_unmet": {
+                "enum": [
+                  "block",
+                  "review",
+                  "fall_through"
+                ]
               }
             },
             "required": [
@@ -595,6 +626,113 @@
         "status"
       ],
       "additionalProperties": false
+    },
+    "Purpose": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Mechanism": {
+      "enum": [
+        "plaintext",
+        "tee",
+        "fhe",
+        "mpc",
+        "local"
+      ]
+    },
+    "Obligation": {
+      "enum": [
+        "enforce_mode",
+        "no_plaintext_fallback",
+        "check_output",
+        "record_decision",
+        "human_approval"
+      ]
+    },
+    "Requirement": {
+      "type": "object",
+      "properties": {
+        "mechanism": {
+          "$ref": "#/$defs/Mechanism"
+        },
+        "key_custody": {
+          "enum": [
+            "client",
+            "provider",
+            "shared"
+          ]
+        },
+        "plaintext_access": {
+          "enum": [
+            "none",
+            "enclave",
+            "provider"
+          ]
+        },
+        "retention": {
+          "enum": [
+            "none",
+            "transient",
+            "retained"
+          ]
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "assurance": {
+          "enum": [
+            "approved",
+            "verified"
+          ]
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "Requires": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Requirement"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any_of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Requirement"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "any_of"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

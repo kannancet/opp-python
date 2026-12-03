@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-SPEC_VERSION = "0.1.0.dev0"
+SPEC_VERSION = "0.2.0.dev0"
 SENSITIVITY = ["public", "internal", "confidential", "restricted"]
 HANDLING = ["allow", "generalize", "pseudonymize", "redact", "block"]
 DESTINATIONS = ["internal", "partner", "external_ai", "public"]
@@ -18,6 +18,16 @@ DEFAULT_RULES = {
     "confidential": {"internal": "allow", "partner": "handling", "external_ai": "handling", "public": "block"},
     "restricted": {"internal": "handling", "partner": "block", "external_ai": "block", "public": "block"},
 }
+# How a destination processes content (spec section 2.6), and how far a capability claim is backed (2.7).
+MECHANISMS = ["plaintext", "tee", "fhe", "mpc", "local"]
+ASSURANCE = ["asserted", "approved", "verified"]
+PLAINTEXT_ACCESS = ["none", "enclave", "provider"]      # who can read the content while it is processed
+RETENTION = ["none", "transient", "retained"]
+OBLIGATIONS = ["enforce_mode", "no_plaintext_fallback", "check_output", "record_decision", "human_approval"]
+VERIFIABLE_EVIDENCE = ("attestation", "client_build")
+# The mode assumed when a request names only a destination category: an ordinary API that reads the content.
+PLAINTEXT_MODE = {"id": "plaintext", "mechanism": "plaintext", "plaintext_access": "provider",
+                  "key_custody": "provider", "retention": "retained", "assurance": "asserted"}
 
 
 class OppError(ValueError):
@@ -34,7 +44,7 @@ def _data_dir():
 
 @lru_cache(maxsize=None)
 def schema(kind):
-    """The JSON Schema for 'catalog' or 'model'."""
+    """The JSON Schema for 'catalog', 'model', 'presets', 'destinations' or 'decision'."""
     return json.loads((_data_dir() / "schema" / f"{kind}.schema.json").read_text())
 
 
@@ -51,20 +61,50 @@ def read(src):
 
 
 def kind_of(doc):
+    if "destinations" in doc:
+        return "destinations"
     if "presets" in doc:
         return "presets"
     if "classes" in doc:
         return "catalog"
     if "catalog" in doc:
         return "model"
-    raise OppError("not a OPP document: no 'classes' (catalog) or 'catalog' (model) at the root")
+    raise OppError("not a OPP document: no 'classes' (catalog), 'catalog' (model), 'presets' or 'destinations' "
+                   "at the root")
+
+
+def _minor(version):
+    m = re.match(r"(\d+)\.(\d+)", str(version))
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def _uses_0_2(doc):
+    """True when a privacy model uses a field that 0.1 implementations do not know."""
+    new = ("id", "purpose", "requires", "obligations", "on_unmet")
+    overrides = (doc.get("rules") or {}).get("overrides") or []
+    return "purposes" in doc or any(k in o for o in overrides if isinstance(o, dict) for k in new)
+
+
+def version_errors(doc, kind=None):
+    """Spec section 1.1: reject documents written for a later version, and 0.2 features declared as 0.1."""
+    v, mine = _minor(doc.get("opp", "")), _minor(SPEC_VERSION)
+    if v is None:
+        return ["opp: not a version (expected MAJOR.MINOR...)"]
+    if v > mine:
+        return [f"opp: written for OPP {doc['opp']}; this implementation supports up to {mine[0]}.{mine[1]}"]
+    kind = kind or kind_of(doc)
+    if v < (0, 2) and (kind == "destinations" or (kind == "model" and _uses_0_2(doc))):
+        return [f"opp: this document uses OPP 0.2 features but declares {doc['opp']}"]
+    return []
 
 
 def schema_errors(doc, kind=None):
     import jsonschema
-    v = jsonschema.Draft202012Validator(schema(kind or kind_of(doc)))
-    return [f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}"
+    kind = kind or kind_of(doc)
+    v = jsonschema.Draft202012Validator(schema(kind))
+    errs = [f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}"
             for e in sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))]
+    return errs + (version_errors(doc, kind) if isinstance(doc.get("opp"), str) else [])
 
 
 @lru_cache(maxsize=None)
@@ -172,9 +212,23 @@ class Model:
                 for c in d.get("topics", []):
                     if not self.known(c["class"]):
                         errs.append(f"sources/{s['id']}/{d['name']}: unknown topic class {c['class']}")
+        rules = doc.get("rules", {})
+        self.purposes = {p["id"]: p for p in doc.get("purposes", [])}
+        if len(self.purposes) != len(doc.get("purposes", [])):
+            errs.append("purposes: duplicate id")
+        ids = set()
+        for n, o in enumerate(rules.get("overrides", [])):
+            where = f"rules/overrides/{o.get('id', n)}"
+            if "id" in o:
+                if o["id"] in ids:
+                    errs.append(f"{where}: duplicate id")
+                ids.add(o["id"])
+            if "purpose" in o and o["purpose"] not in self.purposes:
+                errs.append(f"{where}: purpose '{o['purpose']}' is not declared in purposes")
+            if "on_unmet" in o and "requires" not in o:
+                errs.append(f"{where}: on_unmet needs requires")
         if errs:
             raise OppError("; ".join(errs))
-        rules = doc.get("rules", {})
         self.rules = {s: dict(DEFAULT_RULES[s], **rules.get("default", {}).get(s, {})) for s in SENSITIVITY}
         self.overrides = rules.get("overrides", [])
 
@@ -196,18 +250,47 @@ class Model:
     def label(self, cid):
         return (self.concepts.get(cid) or self.catalog.get(cid))["label"]
 
-    def action(self, cid, destination, sensitivity=None, handling=None, target_names=()):
-        """Action for content of class/concept `cid` going to `destination` (spec section 5)."""
+    def decide(self, cid, destination, mode=None, purpose=None, sensitivity=None, handling=None, target_names=(),
+               today=None):
+        """The decision for content of class/concept `cid` going to `destination` (spec section 5).
+
+        `destination` is a category. `mode` is how the destination will process the content: a mode of a
+        destination registry entry, or None for an ordinary plaintext API. `purpose` is the purpose the caller
+        is authorised for, or None. Returns {action, rule, obligations, unmet, reason}."""
         if destination not in DESTINATIONS:
             raise OppError(f"unknown destination {destination}")
+        if purpose is not None and purpose not in self.purposes:
+            raise OppError(f"unknown purpose {purpose}")
+        mode = mode or PLAINTEXT_MODE
         s0, h0 = self.profile(cid)
         s, h = sensitivity or s0, handling or h0
-        for o in self.overrides:
-            if o["destination"] == destination and o["target"] in (cid, *target_names):
-                a = o["action"]
-                return h if a == "handling" else a
-        a = self.rules[s][destination]
-        return h if a == "handling" else a
+
+        def result(action, rule, o=None, unmet=False):
+            return {"action": h if action == "handling" else action, "rule": rule, "unmet": unmet,
+                    "obligations": [] if unmet or o is None else list(o.get("obligations", [])),
+                    "reason": "" if unmet else (o or {}).get("reason", "")}
+
+        matches = [(n, o) for n, o in enumerate(self.overrides)
+                   if o["destination"] == destination and o["target"] in (cid, *target_names)]
+        conditional = lambda o: "requires" in o or "purpose" in o       # noqa: E731
+        hard_block = next(((n, o) for n, o in matches if o["action"] == "block" and not conditional(o)), None)
+        for n, o in matches:
+            rule = o.get("id", f"overrides[{n}]")
+            if conditional(o) and hard_block:               # a conditional override never lifts a plain block
+                continue
+            if "purpose" in o and o["purpose"] != purpose:
+                continue                                    # a grant for another purpose does not apply
+            if "requires" in o and not satisfies(mode, o["requires"], today):
+                if o.get("on_unmet", "block") == "fall_through":
+                    continue
+                return result(o.get("on_unmet", "block"), rule, o, unmet=True)
+            return result(o["action"], rule, o)
+        return result(self.rules[s][destination], f"default.{s}.{destination}")
+
+    def action(self, cid, destination, sensitivity=None, handling=None, target_names=(), mode=None, purpose=None,
+               today=None):
+        """Action for content of class/concept `cid` going to `destination` (spec section 5)."""
+        return self.decide(cid, destination, mode, purpose, sensitivity, handling, target_names, today)["action"]
 
     def fields(self):
         """(source, dataset, field) for every field."""
@@ -223,6 +306,96 @@ class Model:
             s, h = self.profile(c["class"])
             sens, hand = stricter(s, sens, SENSITIVITY), stricter(h, hand, HANDLING)
         return f.get("sensitivity", sens), f.get("handling", hand)
+
+
+def effective_assurance(mode, today=None):
+    """The assurance a mode can claim today: its evidence must be present, unexpired and of the right kind."""
+    import datetime
+    today = today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    level = mode.get("assurance", "asserted")
+    live = [e for e in mode.get("evidence", []) if e.get("expires", "9999-12-31") >= today]
+    if level == "asserted" or not live:
+        return "asserted"
+    if level == "verified" and not any(e["kind"] in VERIFIABLE_EVIDENCE for e in live):
+        return "approved"
+    return level
+
+
+def _meets(mode, req, today):
+    if "mechanism" in req and mode.get("mechanism") != req["mechanism"]:
+        return False
+    if "key_custody" in req and mode.get("key_custody") != req["key_custody"]:
+        return False
+    for key, order in (("plaintext_access", PLAINTEXT_ACCESS), ("retention", RETENTION)):
+        if key in req and order.index(mode.get(key, order[-1])) > order.index(req[key]):
+            return False
+    if "regions" in req and mode.get("region") not in req["regions"]:
+        return False
+    need = req.get("assurance", "approved")                 # a bare provider assertion never satisfies a rule
+    return ASSURANCE.index(effective_assurance(mode, today)) >= ASSURANCE.index(need)
+
+
+def satisfies(mode, requires, today=None):
+    """True when `mode` meets `requires` (one Requirement, or `any_of` a list of them)."""
+    return any(_meets(mode, r, today) for r in requires.get("any_of", [requires]))
+
+
+class Destinations:
+    """A destination registry: the actual services behind the destination categories (spec section 5.1)."""
+
+    def __init__(self, doc):
+        doc = read(doc)
+        errs = schema_errors(doc, "destinations")
+        seen = set()
+        for d in ([] if errs else doc["destinations"]):
+            if d["id"] in seen or d["id"] in DESTINATIONS:
+                errs.append(f"destinations/{d['id']}: id is a duplicate or a category name")
+            seen.add(d["id"])
+            modes = [m["id"] for m in d["modes"]]
+            if len(set(modes)) != len(modes):
+                errs.append(f"destinations/{d['id']}: duplicate mode id")
+            for m in d["modes"]:
+                kinds = {e["kind"] for e in m.get("evidence", [])}
+                if m["assurance"] != "asserted" and not kinds:
+                    errs.append(f"destinations/{d['id']}/{m['id']}: assurance '{m['assurance']}' needs evidence")
+                if m["assurance"] == "verified" and not kinds & set(VERIFIABLE_EVIDENCE):
+                    errs.append(f"destinations/{d['id']}/{m['id']}: 'verified' needs attestation or client_build evidence")
+                if m["mechanism"] == "plaintext" and m["plaintext_access"] != "provider":
+                    errs.append(f"destinations/{d['id']}/{m['id']}: a plaintext mode gives the provider plaintext access")
+        if errs:
+            raise OppError("; ".join(errs))
+        self.doc, self.name = doc, doc["name"]
+        self.items = {d["id"]: d for d in doc["destinations"]}
+
+    def __contains__(self, did):
+        return did in self.items
+
+    def resolve(self, destination, mode=None):
+        """(category, entry or None, mode) for a destination id or a bare category.
+
+        A bare category is an ordinary plaintext service. A registry entry with several modes needs `mode`."""
+        if destination in DESTINATIONS:
+            if mode not in (None, "plaintext"):
+                raise OppError(f"mode '{mode}' needs a destination id, not the category '{destination}'")
+            return destination, None, PLAINTEXT_MODE
+        if destination not in self.items:
+            raise OppError(f"unknown destination {destination}")
+        entry = self.items[destination]
+        modes = {m["id"]: m for m in entry["modes"]}
+        if mode is None and len(modes) > 1:
+            raise OppError(f"destination {destination} has several modes; name one of {sorted(modes)}")
+        if mode is not None and mode not in modes:
+            raise OppError(f"destination {destination} has no mode '{mode}'")
+        return entry["category"], entry, modes[mode] if mode else entry["modes"][0]
+
+    def for_endpoint(self, host):
+        """The registry entry whose `endpoints` match a host name, or None. `*` matches any run of characters."""
+        def rx(pat):
+            return re.compile(".*".join(map(re.escape, pat.lower().split("*"))))
+        for d in self.items.values():
+            if any(rx(pat).fullmatch(host.lower()) for pat in d.get("endpoints", [])):
+                return d
+        return None
 
 
 def strictest_action(actions):
@@ -258,12 +431,14 @@ def preset_for_naics(code):
 
 
 def validate(src, catalog=None):
-    """Problems in a catalog, model or presets document; empty when it conforms."""
+    """Problems in a catalog, model, presets or destination registry document; empty when it conforms."""
     doc = read(src)
     try:
         if kind_of(doc) == "presets":
             return _preset_errors(doc, catalog)
-        if kind_of(doc) == "catalog":
+        if kind_of(doc) == "destinations":
+            Destinations(doc)
+        elif kind_of(doc) == "catalog":
             Catalog(doc)
         else:
             Model(doc, catalog)

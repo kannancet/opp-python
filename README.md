@@ -25,8 +25,10 @@
 ---
 
 The Python SDK for the [Open Privacy Protocol](https://openprivacyprotocol.com/) (OPP), the open standard for describing
-what is private and confidential in any data. Use it to validate privacy models, decide what an agent may
-share with each destination (PII redaction, pseudonymization, blocking), and call an
+what is private and confidential in any data and how it may be used and shared, whatever protects it. Use
+it to validate privacy models and destination registries, decide what an agent may share with each
+destination (allow, generalize, pseudonymize, redact, block, or allow only on confidential or encrypted
+compute), and call an
 [OPP Engine](https://github.com/kannancet/open-privacy-protocol-engine) query server.
 
 ```bash
@@ -65,6 +67,27 @@ send_to_llm(result["safe_content"] or original)   # pseudonymized when needed
 ```
 
 Run the engine next to your agent with `opp-engine serve acme.opp.yaml --http 127.0.0.1:8765`.
+
+### Protection-aware rules (OPP 0.2)
+
+A rule can depend on how the destination processes content. The registry says what each service offers and
+how far the claim is backed; the model says what that is good enough for.
+
+```python
+import opp
+
+model = opp.Model("acme.opp.yaml")
+registry = opp.Destinations("acme.destinations.yaml")
+
+category, entry, mode = registry.resolve("hosted-llm", "confidential")
+d = model.decide("special.health", category, mode=mode, purpose="medical_analysis")
+d["action"]        # "allow" only if the mode meets the rule's requirement today, else "block"
+d["obligations"]   # e.g. ["enforce_mode", "no_plaintext_fallback", "check_output", "record_decision"]
+d["rule"]          # the override id, or the matrix cell that decided
+```
+
+`model.action(...)` still returns only the action. Called without a mode it answers for an ordinary
+plaintext service, so a conditional rule never turns into a plain `allow`.
 
 ## What is included
 

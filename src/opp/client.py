@@ -7,6 +7,12 @@
         ...
     send(result["safe_content"])
 
+A registry destination, the mode it will be reached through and the purpose of the request (OPP 0.2):
+
+    result = eng.check(record, destination="hosted-llm", mode="confidential", purpose="medical_analysis")
+    for duty in obligations(result):          # e.g. enforce_mode, check_output: fulfil each before sending
+        ...
+
 Run the engine next to the agent: the content you send to `check` is the data being checked.
 """
 import json
@@ -14,7 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from .core import DESTINATIONS, OppError
+from .core import OppError
 
 
 class EngineError(OppError):
@@ -46,15 +52,23 @@ class EngineClient:
         except urllib.error.URLError as e:
             raise EngineError(f"{method} {path}: {e.reason}") from None
 
-    def check(self, content, destination="external_ai", dataset=None):
-        """Verdict, findings and safe content for text, a record or a list of records."""
-        if destination not in DESTINATIONS:
-            raise OppError(f"unknown destination {destination}; use one of {DESTINATIONS}")
-        return self._request("POST", "/v1/check", {"content": content, "destination": destination, "dataset": dataset})
+    def check(self, content, destination="external_ai", dataset=None, mode=None, purpose=None, stage=None):
+        """Verdict, findings, safe content and the decision for text, a record or a list of records.
+
+        `destination` is a category or an id from the engine's destination registry; `mode` names the way
+        that destination will process the content. `stage` is "input", "output" or "tool_call". This client
+        tells the engine it handles obligations: read them with `obligations(result)` and fulfil each one."""
+        if not destination or not isinstance(destination, str):
+            raise OppError(f"unknown destination {destination}")
+        body = {"content": content, "destination": destination, "dataset": dataset, "mode": mode,
+                "purpose": purpose, "stage": stage, "obligations_supported": True}
+        return self._request("POST", "/v1/check", {k: v for k, v in body.items() if v is not None or k == "dataset"})
 
     def explain(self, query):
-        """What the privacy model records about a field, value, class or concept."""
-        return self._request("GET", "/v1/explain", query={"q": query})
+        """What the privacy model records about a field, value, class or concept.
+
+        Sent in the request body, so the value asked about does not reach a server access log."""
+        return self._request("POST", "/v1/explain", {"query": query})
 
     def classes(self, group=None):
         """Classes and concepts the organization tracks."""
@@ -66,3 +80,8 @@ class EngineClient:
 
     def health(self):
         return self._request("GET", "/healthz")
+
+
+def obligations(result):
+    """The obligations of a check result: what the sender must do before the content goes out."""
+    return list((result.get("decision") or {}).get("obligations", []))

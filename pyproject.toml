@@ -47,4 +47,4 @@ path = "src/opp/__init__.py"
 packages = ["src/opp"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/opp", "tests", "examples", "README.md", "LICENSE", "NOTICE"]
+include = ["src/opp", "tests", "examples", "conformance", "README.md", "LICENSE", "NOTICE"]

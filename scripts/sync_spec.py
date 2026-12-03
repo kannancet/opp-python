@@ -1,4 +1,4 @@
-"""Copy the specification's schemas, baseline catalog, presets and example into this package.
+"""Copy the specification's schemas, baseline catalog, presets, examples and conformance fixtures into this package.
 
     python scripts/sync_spec.py ../open-privacy-protocol      # a checkout of the spec repository
 
@@ -15,6 +15,11 @@ for sub, pattern in (("schema", "*.json"), ("catalog", "*.yaml"), ("presets", "*
     for f in (spec / sub).glob(pattern):
         shutil.copy(f, data / sub / f.name)
         print("synced", f.relative_to(spec))
-for f in (spec / "examples").glob("*.opp.yaml"):
-    shutil.copy(f, here / "examples" / f.name)
-    print("synced", f.relative_to(spec))
+for pattern in ("*.opp.yaml", "*.destinations.yaml"):
+    for f in (spec / "examples").glob(pattern):
+        shutil.copy(f, here / "examples" / f.name)
+        print("synced", f.relative_to(spec))
+# The conformance fixtures every implementation must pass (specification section 8).
+shutil.copytree(spec / "conformance", here / "conformance", dirs_exist_ok=True)
+shutil.copy(spec / "tests" / "test_conformance.py", here / "tests" / "test_conformance.py")
+print("synced conformance/")
