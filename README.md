@@ -24,8 +24,8 @@
 
 ---
 
-The Python SDK for the [Open Privacy Protocol](https://openprivacyprotocol.com/) (OPP), the open standard for describing
-what is private and confidential in any data and how it may be used and shared, whatever protects it. Use
+The Python SDK for the [Open Privacy Protocol](https://openprivacyprotocol.com/) (OPP), the privacy context layer for AI: an open standard for what is private,
+where it may go, how it must be protected there and for which purpose. Use
 it to validate privacy models and destination registries, decide what an agent may share with each
 destination (allow, generalize, pseudonymize, redact, block, or allow only on confidential or encrypted
 compute), and call an
