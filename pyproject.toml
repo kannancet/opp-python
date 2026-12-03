@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "open-privacy-protocol"
 dynamic = ["version"]
-description = "Open Privacy Protocol (OPP) for Python: validate privacy models, resolve sharing rules for PII redaction and confidential AI, and call OPP Engine."
+description = "Open Privacy Protocol (OPP) for Python, the privacy context layer for AI: validate privacy models and destination registries, resolve what may go where and under which conditions, and call OPP Engine."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 authors = [{ name = "The Open Privacy Protocol Authors" }]
-keywords = ["privacy", "pii", "pii-redaction", "data-classification", "llm", "ai-agents", "confidential-ai", "gdpr", "hipaa", "mcp", "open-standard"]
+keywords = ["privacy", "privacy-context", "ai-privacy", "pii", "pii-redaction", "data-classification", "llm", "ai-agents", "confidential-ai", "gdpr", "hipaa", "mcp", "open-standard"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",

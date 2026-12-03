@@ -9,6 +9,8 @@
 
 <h3 align="center">OPP for Python</h3>
 
+<p align="center"><b>The privacy context layer for AI</b></p>
+
 <p align="center">
   <a href="https://pypi.org/project/open-privacy-protocol/"><img alt="PyPI" src="https://img.shields.io/pypi/v/open-privacy-protocol?color=8964F4&style=flat-square"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-5689F5?style=flat-square"></a>
