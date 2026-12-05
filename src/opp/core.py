@@ -82,7 +82,8 @@ def _uses_0_2(doc):
     """True when a privacy model uses a field that 0.1 implementations do not know."""
     new = ("id", "purpose", "requires", "obligations", "on_unmet")
     overrides = (doc.get("rules") or {}).get("overrides") or []
-    return "purposes" in doc or any(k in o for o in overrides if isinstance(o, dict) for k in new)
+    top = ("purposes", "industry", "frameworks", "data_types")
+    return any(k in doc for k in top) or any(k in o for o in overrides if isinstance(o, dict) for k in new)
 
 
 def version_errors(doc, kind=None):
@@ -212,6 +213,19 @@ class Model:
                 for c in d.get("topics", []):
                     if not self.known(c["class"]):
                         errs.append(f"sources/{s['id']}/{d['name']}: unknown topic class {c['class']}")
+        listed = {f["id"] for f in doc.get("frameworks", [])}
+        if len(listed) != len(doc.get("frameworks", [])):
+            errs.append("frameworks: duplicate id")
+        seen = set()
+        for t in doc.get("data_types", []):
+            if not self.known(t["class"]):
+                errs.append(f"data_types/{t['class']}: unknown class {t['class']}")
+            if t["class"] in seen:
+                errs.append(f"data_types/{t['class']}: listed more than once")
+            seen.add(t["class"])
+            for f in t.get("frameworks", []):
+                if "frameworks" in doc and f["id"] not in listed:
+                    errs.append(f"data_types/{t['class']}: framework '{f['id']}' is not listed in frameworks")
         rules = doc.get("rules", {})
         self.purposes = {p["id"]: p for p in doc.get("purposes", [])}
         if len(self.purposes) != len(doc.get("purposes", [])):

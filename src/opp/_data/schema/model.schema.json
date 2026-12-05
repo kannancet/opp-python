@@ -19,6 +19,21 @@
     "description": {
       "type": "string"
     },
+    "industry": {
+      "$ref": "#/$defs/Industry"
+    },
+    "frameworks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Framework"
+      }
+    },
+    "data_types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DataType"
+      }
+    },
     "catalog": {
       "$ref": "#/$defs/CatalogRef"
     },
@@ -733,6 +748,202 @@
           "additionalProperties": false
         }
       ]
+    },
+    "Industry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "naics": {
+          "type": "string",
+          "pattern": "^[0-9]{2,6}$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Framework": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string"
+        },
+        "data_types": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "basis": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "Risk": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "level": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        }
+      },
+      "required": [
+        "score",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "Clause": {
+      "type": "object",
+      "properties": {
+        "clause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "clause"
+      ],
+      "additionalProperties": false
+    },
+    "DataType": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "extends": {
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "handling": {
+          "$ref": "#/$defs/Handling"
+        },
+        "destinations": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Action"
+          }
+        },
+        "risk": {
+          "$ref": "#/$defs/Risk"
+        },
+        "found_in": {
+          "type": "object",
+          "properties": {
+            "fields": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "identifiers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "terms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "review": {
+          "$ref": "#/$defs/Status"
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "clauses": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Clause"
+                }
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "class",
+        "label",
+        "sensitivity",
+        "handling",
+        "destinations"
+      ],
+      "additionalProperties": false
     }
   }
 }
